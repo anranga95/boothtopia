@@ -19,7 +19,7 @@ From the repository root, run the following with Python 3 and Node 22 or newer.
 python3 -m http.server 8764 --bind 127.0.0.1 --directory public
 ~~~
 
-Visit [the launcher](http://127.0.0.1:8764/). Try Week 3 in Time Lab and move an hour from Research to Mentor. In Game Theory Lab, move from independent work to three commitments. In Charter Lab, use **Compare charters → One high** to see how a voter’s preferred rule can differ from the output-maximizing rule.
+Visit [the launcher](http://127.0.0.1:8764/). Try Week 3 in RPG Lab and move an hour from Research to Mentor. In Game Theory Lab, move from independent work to three commitments. In Charter Lab, use **Compare charters → One high** to see how a voter’s preferred rule can differ from the output-maximizing rule.
 
 ~~~sh
 node tools/verify.cjs
