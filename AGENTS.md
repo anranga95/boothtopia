@@ -27,3 +27,7 @@ npx --yes wrangler@4.132.0 deploy --assets ./public --name boothtopia-dev --comp
 ~~~
 
 Verify the public launcher, each lab route and a representative interaction after deployment. Include the commit and Worker version in the handoff. Keep raw model transcripts, course feedback, unpublished reports and credentials in their original private workspace.
+
+## MAIN classroom game handoff
+
+Claude and other contributors should preserve the Harper board, seat positions, portraits, coin, mode switch and shared-laptop flow. Limit UI edits to small bug fixes unless the team explicitly requests a design change. Focus experiments on the payoff math, policies and simulations in `public/main/game.js`. The renderer and playback controls live in `public/main/hawk.js`. Spectate currently samples uniformly across each seat’s six activities. Label future model-driven policies separately. Both modes use the same settlement function and apply all four moves to the weekly opening balance. Check the counterclockwise handoff, fourth move, weekly settlement, mode switching and tenth-week finish when changing the engine.

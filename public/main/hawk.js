@@ -1,68 +1,64 @@
 'use strict';
-
-const activities = {
-  student: [['Recruit', 'Hawk'], ['Study', 'Open'], ['Network', 'Open'], ['Mentor', 'Dove'], ['Party', 'Open'], ['Recover', 'Open']],
-  professor: [['Research', 'Hawk'], ['Teach', 'Dove'], ['Guest lecture', 'Hawk'], ['Mentor', 'Dove'], ['Gamble', 'Hawk'], ['Recover', 'Open']]
-};
-const roles = ['student1','student2','professor1','professor2'];
-const labels = ['Student 1','Student 2','Prof. Paulson','Dr. Percy Zai'];
-const menus = [activities.student,activities.student,activities.professor,activities.professor];
-const totalWeeks = 10;
-const openingCents = 10000;
 const money = cents => (cents / 100).toLocaleString('en-US', {
   style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 === 0 ? 0 : 2
 });
 const el = id => document.getElementById(id);
-const selected = [0,0,1,1];
-const history = [];
-
-function settlement(opening, choices) {
-  const withdrawals = choices.map(([, type]) => type === 'Hawk' ? Math.round(opening / 10) : 0);
-  const doves = choices.filter(([, type]) => type === 'Dove').length;
-  const growth = Math.round(opening * (1.2 ** doves - 1));
-  return {choices, withdrawals, growth, closing: opening + growth - withdrawals.reduce((sum, amount) => sum + amount, 0)};
-}
-
+const games = {spectate: newQuarter(), play: newQuarter()};
+let mode = 'spectate';
+let paused = false;
+let timer;
 for (const [i, role] of roles.entries()) {
   menus[i].forEach(([name, type], index) => {
     const button = document.createElement('button');
     button.className = 'move ' + type.toLowerCase();
     button.innerHTML = '<b>' + name + '</b><span>' + type + '</span>';
-    button.onclick = () => {selected[i] = index; render();};
+    button.onclick = () => {
+      if (mode === 'play' && turnOrder[games.play.turn] === i) takeTurn(index);
+    };
     el(role).append(button);
   });
 }
 
 function render() {
+  const {history, selected, turn} = games[mode];
+  const active = turnOrder[turn];
   const complete = history.length === totalWeeks;
   const latest = history.at(-1);
   const opening = latest?.closing ?? openingCents;
   const choices = menus.map((menu,i) => menu[selected[i]]);
-  const result = complete ? latest : settlement(opening, choices);
+  const result = complete ? latest : settlement(opening, choices.map(choice => choice ?? ['', 'Pending']));
   for (const [i, role] of roles.entries()) {
+    document.querySelector('.seat.' + role).classList.toggle('active-seat', i === active && !complete);
     Array.from(el(role).children).forEach((button, j) => {
       button.setAttribute('aria-pressed', String(selected[i] === j));
-      button.disabled = complete;
+      button.disabled = mode !== 'play' || active !== i || complete;
     });
-    el(role + '-move').textContent = choices[i][0];
+    el(role + '-move').textContent = choices[i]?.[0] ?? (i === active ? 'Choosing…' : 'Waiting');
     el(role + '-bank').textContent = money(history.reduce((sum, entry) => sum + entry.withdrawals[i], 0));
   }
   const weekNumber = Math.min(history.length + 1, totalWeeks);
-  el('phase').textContent = complete ? 'Quarter complete' : 'Week ' + weekNumber + ' · Planning';
+  el('phase').textContent = complete ? 'Quarter complete' : 'Week ' + weekNumber + ' · ' + turn + '/4 moves';
+  el('prompt').textContent = complete ? 'All ten weeks settled' : active === undefined ? (mode === 'play' ? 'Four moves in. Settle the week.' : 'Four moves in. Weekly result ready.') :
+    mode === 'play' ? labels[active] + ', choose your move.' : labels[active] + ' · random move' + (paused ? ' (paused)' : '');
+  for (const name of Object.keys(games)) el(name).setAttribute('aria-pressed', String(name === mode));
+  el('coin').hidden = complete;
+  positionCoin();
   el('week').textContent = complete ? '10 weeks settled' : 'Week ' + weekNumber + ' of ' + totalWeeks;
   Array.from(track.children).forEach((mark, i) => {
     mark.className = i < history.length ? 'settled' : i === history.length ? 'current' : '';
   });
   el('pool').textContent = money(opening);
-  el('preview-label').textContent = complete ? 'Final Booth pool' : 'Pool after these moves';
+  el('preview-label').textContent = complete ? 'Final Booth pool' : 'Pool after ' + turn + ' of 4 moves';
   el('preview').textContent = money(result.closing);
   const effects = result.choices.flatMap(([, type], i) =>
     type === 'Hawk' ? [labels[i] + ' takes ' + money(result.withdrawals[i])] : []);
   if (result.growth) effects.push('Dove growth adds ' + money(result.growth));
-  el('receipt').textContent = (effects.join(' · ') || 'These moves leave the pool unchanged') + '.';
-  el('settle').textContent = complete ? 'Quarter settled' : 'Settle week ' + (history.length + 1) + ' →';
-  el('settle').disabled = complete;
-  el('reset').disabled = !history.length;
+  el('receipt').textContent = (effects.join(' · ') || (turn ? 'These moves leave the pool unchanged' : 'Waiting for the first move')) + '.';
+  el('settle').textContent = complete ? 'Quarter complete' : mode === 'spectate' ? (paused ? '▶ Resume' : 'Ⅱ Pause') : 'Settle week ' + weekNumber;
+  el('settle').disabled = complete || (mode === 'play' && turn < 4);
+  el('step').hidden = mode !== 'spectate';
+  el('step').disabled = complete;
+  el('reset').disabled = !history.length && !turn;
   el('empty').hidden = Boolean(history.length);
   el('ledger').hidden = !history.length;
   document.querySelector('tbody').innerHTML = history.map((entry, i) =>
@@ -74,10 +70,39 @@ function render() {
 const track = document.querySelector('.track');
 for (let i = 0; i < totalWeeks; i++) track.append(document.createElement('i'));
 
-el('settle').onclick = () => {
-  if (history.length >= totalWeeks) return;
-  history.push(settlement(history.at(-1)?.closing ?? openingCents, menus.map((menu,i) => menu[selected[i]])));
+function positionCoin() {
+  const active = turnOrder[Math.min(games[mode].turn, turnOrder.length - 1)];
+  const pin = document.querySelector('.token-' + roles[active]);
+  const coin = el('coin');
+  coin.style.left = (pin.offsetLeft + pin.offsetWidth / 2) + 'px';
+  coin.style.top = pin.offsetTop + 'px';
+}
+new ResizeObserver(positionCoin).observe(document.querySelector('.scene'));
+
+function schedule() {
+  clearTimeout(timer);
+  if (mode === 'spectate' && !paused && games.spectate.history.length < totalWeeks) {
+    timer = setTimeout(() => takeTurn(), games.spectate.turn === 4 ? 2600 : 1850);
+  }
+}
+function takeTurn(move) {
+  const game = games[mode];
+  const seat = turnOrder[game.turn];
+  if (mode === 'spectate' && seat !== undefined) move = randomMove(seat);
+  advance(game, move);
   render();
+  schedule();
+}
+for (const name of Object.keys(games)) {
+  el(name).onclick = () => {mode = name; render(); schedule();};
+}
+el('settle').onclick = () => {
+  if (mode === 'play') return takeTurn();
+  paused = !paused;
+  render();
+  schedule();
 };
-el('reset').onclick = () => {history.length = 0; selected.splice(0,4,0,0,1,1); render();};
+el('step').onclick = () => {paused = true; takeTurn();};
+el('reset').onclick = () => {games[mode] = newQuarter(); render(); schedule();};
 render();
+schedule();
