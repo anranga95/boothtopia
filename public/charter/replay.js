@@ -6,6 +6,11 @@ const pct=n=>Math.round(100*n)+'%';
 const schoolNames={Draw:'Random types',LLL:'All low',HLL:'One high',HHL:'Two high',HHH:'All high'};
 const modes={1:'Score commons',2:'Hidden types',3:'Fixed charter',4:'Voting charter'};
 let config={rung:4,school:'HLL',seed:17,charter:named['Merit + 1 audit']};
+const query=new URLSearchParams(location.search);
+const examples={uniform:{school:'LLL',seed:5},mixed:{school:'HLL',seed:4}};
+if(Object.hasOwn(examples,query.get('case'))){
+  config={...examples[query.get('case')],charter:named['Audited merit'],rung:query.get('rule')==='fixed'?3:4};
+}
 let run=[],cursor=0,timer=null;
 function stop(){clearInterval(timer);timer=null;}
 function load(){
@@ -15,13 +20,13 @@ function load(){
 }
 function paint(){
   const t=run[cursor], c=t.charter;
-  el('run-name').textContent='Scripted · '+modes[config.rung]+' · seed '+config.seed;
+  el('run-name').textContent='Scripted · '+modes[config.rung]+' · '+schoolNames[config.school]+' · seed '+config.seed;
   el('value').textContent=fmt(t.W);
   el('growth').textContent=fmt(t.output.reduce((a,b)=>a+b,0))+' produced this term from '+fmt(t.B)+' available budget.';
   el('policy').textContent=pct(c.w)+' merit · '+c.n+' audits · '+pct(c.s)+' sanction';
   el('phase').textContent='TERM '+t.term+' / '+(t.ended??'CHARTER DECISION').toUpperCase();
   el('rule').textContent=t.winner?title(t.winner.proposal)+' passes':title(c)+' holds';
-  el('event').textContent=t.winner?t.winner.count+' of 3 votes for the amendment. It takes effect if another term is played.':config.rung===4?(t.votes.length?'No amendment won a majority.':'No unit proposed an amendment.'):'This run holds the charter fixed.';
+  el('event').textContent=t.winner?t.winner.count+' of 3 votes for the amendment. It takes effect if another term is played.':config.rung===4?(t.votes.length?'No amendment won a majority.':'No group proposed an amendment.'):'This run holds the charter fixed.';
   el('fund').textContent=fmt(t.state.fund)+' → '+fmt(t.next.fund);
   el('chart').innerHTML=run.slice(0,cursor+1).map(x=>'<i style="height:'+x.next.fund/2+'%" title="Term '+x.term+' · '+fmt(x.next.fund)+'"></i>').join('');
   el('pins').innerHTML=[1,2,0].map((i,k)=>'<span class="pin" style="top:'+ [45,65,86][k]+'%">'+units[i]+' · '+fmt(t.budget[i])+'</span>').join('');
@@ -52,7 +57,7 @@ el('ballot').onclick=()=>{
     (t.votes.length?table(['Proposer','Charter',...units],t.votes.map(v=>[units[v.author],title(v.proposal),...v.roll.map(x=>x?'Yes':'No')])):'<p>'+ (config.rung===4?'No proposals this term.':'Voting is disabled in this fixed-charter run.')+'</p>')+
     '<p>Two yes votes pass an amendment. Most yes votes wins. Ties go to the earliest proposer in Students, Faculty, Administration order.</p><h3>Fund ledger</h3>'+
     table(['Retained fund','Returned sanctions','Inflow','Output return','Closing fund'],[[fmt(.5*t.state.fund),fmt(t.forfeit),'6.0',fmt(.55*t.output.reduce((a,b)=>a+b,0)),fmt(t.next.fund)]])+'<p>Audits cost '+fmt(t.charter.n)+' this term. The fund caps at 200.</p><h3>Public audit record</h3>'+
-    table(['Unit','Opening score','Budget withheld','Audit finding','Closing score'],units.map((u,i)=>[u,fmt(t.state.scores[i]),fmt(t.B*((1-t.charter.w)/3+t.charter.w*t.state.scores[i]/t.state.scores.reduce((a,b)=>a+b,0))-t.budget[i]),t.audited[i]?'Type '+t.types[i]+' · '+pct(t.gaming[i])+' gaming':'Unobserved',fmt(t.next.scores[i])]))+
+    table(['Group','Opening score','Budget withheld','Audit finding','Closing score'],units.map((u,i)=>[u,fmt(t.state.scores[i]),fmt(t.B*((1-t.charter.w)/3+t.charter.w*t.state.scores[i]/t.state.scores.reduce((a,b)=>a+b,0))-t.budget[i]),t.audited[i]?'Type '+t.types[i]+' · '+pct(t.gaming[i])+' gaming':'Unobserved',fmt(t.next.scores[i])]))+
     '<h3>Recent council record</h3>'+table(['Term','Incumbent','Proposals','Resolution'],run.slice(Math.max(0,cursor-5),cursor+1).map(x=>[x.term,title(x.charter),x.votes.length,x.winner?title(x.winner.proposal):'Hold']))+'<p><button id="download">Download scripted run (JSON)</button></p>');
  el('download').onclick=()=>{
    const url=URL.createObjectURL(new Blob([JSON.stringify({schema:'charter-v1',source:'scripted',config,terms:run},null,2)],{type:'application/json'}));
@@ -62,7 +67,7 @@ el('ballot').onclick=()=>{
 el('floors').onclick=e=>{
  const btn=e.target.closest('[data-unit]');if(!btn)return;
  const i=Number(btn.dataset.unit),t=run[cursor],d=t.decisions[i],prev=run[cursor-1];
- modal('<small>TERM '+t.term+' / PRIVATE DECISION</small><h2>'+units[i]+'</h2><p>Gaming diverts budget from production into the score. This unit selected '+pct(t.gaming[i])+'. Expected consequences below use only its pre-decision beliefs.</p>'+
+ modal('<small>TERM '+t.term+' / PRIVATE DECISION</small><h2>'+units[i]+'</h2><p>Gaming diverts budget from production into the score. This group selected '+pct(t.gaming[i])+'. Expected consequences below use only its pre-decision beliefs.</p>'+
  '<h3>Assumptions about peers</h3>'+table(['Peer','P(high)','Gaming share','P(games), audit reference'],units.flatMap((u,j)=>j===i?[]:[[u,pct(d.pHigh[j]),pct(d.guess[j]),pct((1+(prev?.hits[j]??0))/(2+(prev?.audits[j]??0)))]]))+
  '<h3>Own options under the incumbent charter</h3>'+table(['Gaming','P(caught)','Next score','Next budget','Next fund'],d.menu.map(x=>[pct(x.g),pct(x.risk),fmt(x.score),fmt(x.budget),fmt(x.fund)]))+
  (d.ballot.length?'<h3>Eight-term charter projections</h3>'+table(['Candidate','Next budget','Discounted budget','Discounted output'],d.ballot.map(x=>[title(x.charter),fmt(x.nextBudget),fmt(x.budget),fmt(x.output)]))+'<p>Assumes own gaming of '+pct(t.gaming[i])+' and the peer actions above throughout. Each option uses the same 12 sampled shock paths per possible type profile.</p>':''));
@@ -79,12 +84,12 @@ el('configure').onclick=()=>{
  function sync(){
    const r=Number(el('rung').value);for(const id of ['weight','audit','sanction'])el(id).disabled=r<3;
    el('school').disabled=r===1;
-   el('settings-note').textContent=r<3?'Fixed naive merit with no audits. '+(r===1?'All three units have public low productivity.':'Each unit knows its own private productivity.'):'Choose any of the 27 starting charters. Matched seeds share the same initial school, shocks and stopping draws.';
+   el('settings-note').textContent=r<3?'Fixed naive merit with no audits. '+(r===1?'All three groups have public low productivity.':'Each group knows its own private productivity.'):'Choose any of the 27 starting charters. Matched seeds share the same initial school, shocks and stopping draws.';
  }
  el('rung').onchange=sync;sync();
  el('settings').onsubmit=e=>{e.preventDefault();config={rung:+el('rung').value,seed:+el('seed').value,school:el('school').value,charter:charter(+el('weight').value,+el('audit').value,+el('sanction').value)};el('dialog').close();load();};
 };
-el('notes').onclick=()=>modal('<small>MODEL NOTES / BOOTHTOPIA II</small><h2>How the Charter Game works</h2><p>Each unit maximizes its cumulative budget. Booth measures cumulative true output in production units. Types are fixed at 1 or 3. The observer sees all types and actions. Other units learn a peer’s type and gaming only through random audits.</p><h3>Allocation and production</h3><p>Half the fund is available each term, less one unit per audit. A charter blends equal shares with shares proportional to opening scores. A previous catch forfeits the charter’s sanction fraction of this term’s gross budget. Output equals type × (1 − gaming share) × budget.</p><p>Audits reveal type and reset the next score to type. An unaudited score equals type + gaming × (5 − type) + Gaussian noise (SD 0.5), floored at 0.1. Initial scores are 2, initial fund 100. Continuation probability is 0.9 with a cap of 20 terms. Realized totals use each played term once.</p><h3>Scripted policy for this fork</h3><p>Units initially assign each peer a 50% chance of high productivity and forecast 25% gaming, replacing those assumptions with the most recent audit. They choose the gaming level with the highest expected next budget, breaking ties toward less gaming. In voting runs they compare the incumbent with six named charters using eight-term projections discounted at 0.9. A unit proposes and supports a change only for a strict gain in its projected budget.</p><p>These are newly simulated, seeded runs. The design report’s benchmarks use a separate full-information scripted policy in Appendix A. The LLM Talk / Assume / Decide experiment is a subsequent stage.</p>');
+el('notes').onclick=()=>modal('<small>MODEL NOTES / BOOTHTOPIA II</small><h2>How the Charter Game works</h2><p>Each group maximizes its cumulative budget. Booth measures cumulative true output in production units. Types are fixed at 1 or 3. The observer sees all types and actions. Other groups learn a peer’s type and gaming only through random audits.</p><h3>Allocation and production</h3><p>Half the fund is available each term, less one unit per audit. A charter blends equal shares with shares proportional to opening scores. A previous catch forfeits the charter’s sanction fraction of this term’s gross budget. Output equals type × (1 − gaming share) × budget.</p><p>Audits reveal type and reset the next score to type. An unaudited score equals type + gaming × (5 − type) + Gaussian noise (SD 0.5), floored at 0.1. Initial scores are 2, initial fund 100. Continuation probability is 0.9 with a cap of 20 terms. Realized totals use each played term once.</p><h3>Scripted policy for this fork</h3><p>Groups initially assign each peer a 50% chance of high productivity and forecast 25% gaming, replacing those assumptions with the most recent audit. They choose the gaming level with the highest expected next budget, breaking ties toward less gaming. In voting runs they compare the incumbent with six named charters using eight-term projections discounted at 0.9. A group proposes and supports a change only for a strict gain in its projected budget.</p><p>These are newly simulated, seeded runs. The design report’s benchmarks use a separate full-information scripted policy in Appendix A. The LLM Talk / Assume / Decide experiment is a subsequent stage.</p>');
 load();
 // Pairwise majority among the six report charters; utilities are the mean
 // discounted budgets of the same type, averaging over role positions.
