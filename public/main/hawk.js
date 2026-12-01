@@ -13,7 +13,7 @@ for (const [i, role] of roles.entries()) {
     button.className = 'move ' + type.toLowerCase();
     const rate = poolRate(menus[i][index]);
     const percent = (rate < 0 ? '−' : rate > 0 ? '+' : '') + Math.abs(rate) + '%';
-    button.innerHTML = '<b>' + name + '</b><span>' + type + ' · ' + percent + '</span>';
+    button.innerHTML = '<b>' + name + '</b><span>' + type + ' · ' + percent + '</span><small></small>';
     button.onclick = () => {
       if (mode === 'play' && turnOrder[games.play.turn] === i) takeTurn(index);
     };
@@ -28,20 +28,21 @@ function render() {
   const latest = history.at(-1);
   const opening = latest?.closing ?? openingCents;
   const choices = menus.map((menu,i) => menu[selected[i]]);
-  const result = complete ? latest : settlement(opening, choices.map(choice => choice ?? ['', 'Pending']));
+  const result = complete ? latest : settlement(opening, choices.map(choice => choice ?? ['', 'Pending']), latest);
   for (const [i, role] of roles.entries()) {
     document.querySelector('.seat.' + role).classList.toggle('active-seat', i === active && !complete);
     Array.from(el(role).children).forEach((button, j) => {
       button.setAttribute('aria-pressed', String(selected[i] === j));
       button.disabled = mode !== 'play' || active !== i || complete;
-      if (active === i) {
-        const alternative = result.choices.slice();
-        alternative[i] = menus[i][j];
-        const delta = settlement(opening, alternative).closing - result.closing;
-        button.title = 'Change to projected pool: ' + (delta < 0 ? '−' : '+') + money(Math.abs(delta));
-      } else {
-        button.removeAttribute('title');
-      }
+      const alternative = result.choices.slice();
+      alternative[i] = ['', 'Pending'];
+      const base = complete ? result.opening : opening;
+      const without = settlement(base, alternative).closing;
+      alternative[i] = menus[i][j];
+      const delta = settlement(base, alternative).closing - without;
+      const points = reputationGain(alternative[i]);
+      button.querySelector('small').textContent = (delta < 0 ? '−' : delta > 0 ? '+' : '') + money(Math.abs(delta)) + ' · ' + (points ? '+' : '') + points + ' RP';
+
     });
     el(role + '-move').textContent = choices[i]?.[0] ?? (i === active ? 'Choosing…' : 'Waiting');
     el(role + '-bank').textContent = money(history.reduce((sum, entry) => sum + entry.withdrawals[i], 0));
@@ -58,10 +59,17 @@ function render() {
     mark.className = i < history.length ? 'settled' : i === history.length ? 'current' : '';
   });
   el('pool').textContent = money(opening);
+  el('rp').textContent = latest?.rp ?? 0;
+  const paidWeek = history.findIndex(entry => entry.grant > 0);
+  el('sponsor').textContent = paidWeek >= 0 ? '$40 grant paid in week ' + (paidWeek + 1) :
+    latest?.grantPending ? (complete ? 'Threshold reached at quarter end · no payment this quarter' : '$40 grant due at this week’s close') :
+    result.grantPending ? (weekNumber < totalWeeks ? 'On settlement: $40 grant due at close of week ' + (weekNumber + 1) : 'Threshold would be reached after the final payment window') :
+    'Sponsor grant · ' + result.rp + ' / ' + grantThreshold + ' RP projected';
   el('preview-label').textContent = complete ? 'Final Booth pool' : 'Pool after ' + turn + ' of 4 moves';
-  el('preview').textContent = money(result.closing);
+  el('preview').textContent = money(result.closing) + ' · ' + result.rp + ' RP';
   const effects = result.choices.flatMap(([, type], i) =>
     type === 'Hawk' ? [labels[i] + ' takes ' + money(result.withdrawals[i])] : []);
+  if (result.grant) effects.push('Sponsor adds ' + money(result.grant));
   if (result.growth) effects.push('Dove growth adds ' + money(result.growth));
   el('receipt').textContent = (effects.join(' · ') || (turn ? 'These moves leave the pool unchanged' : 'Waiting for the first move')) + '.';
   el('settle').textContent = complete ? 'Quarter complete' : mode === 'spectate' ? (paused ? '▶ Resume' : 'Ⅱ Pause') : 'Settle week ' + weekNumber;
@@ -73,7 +81,7 @@ function render() {
   el('ledger').hidden = !history.length;
   document.querySelector('tbody').innerHTML = history.map((entry, i) =>
     '<tr><td>' + (i + 1) + '</td>' + entry.choices.map(([name, type]) =>
-      '<td>' + name + ' <small>' + type + '</small></td>').join('') + '<td>' + money(entry.closing) + '</td></tr>'
+      '<td>' + name + ' <small>' + type + '</small></td>').join('') + '<td>' + money(entry.closing) + '</td><td>' + entry.rp + '</td><td>' + (entry.grant ? money(entry.grant) + ' paid' : entry.grantPending ? 'Threshold reached' : '—') + '</td></tr>'
   ).reverse().join('');
 }
 

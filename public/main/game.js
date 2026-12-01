@@ -15,11 +15,20 @@ function poolRate([name, type]) {
   if (name === 'Teach') return 10;
   return type === 'Dove' ? 20 : 0;
 }
-function settlement(opening, choices) {
+const grantThreshold = 9;
+const grantCents = 4000;
+function reputationGain([name]) {
+  if (name === 'Research') return 3;
+  return name === 'Teach' || name === 'Mentor' ? 1 : 0;
+}
+function settlement(opening, choices, previous) {
   const withdrawals = choices.map(choice => Math.round(opening * Math.max(0, -poolRate(choice)) / 100));
   const multiplier = choices.reduce((product, choice) => product * (1 + Math.max(0, poolRate(choice)) / 100), 1);
   const growth = Math.round(opening * (multiplier - 1));
-  return {choices, withdrawals, growth, closing: opening + growth - withdrawals.reduce((sum, amount) => sum + amount, 0)};
+  const rp = (previous?.rp ?? 0) + choices.reduce((sum, choice) => sum + reputationGain(choice), 0);
+  const grant = previous?.grantPending ? grantCents : 0;
+  const grantPending = rp >= grantThreshold && (previous?.rp ?? 0) < grantThreshold;
+  return {opening, choices, withdrawals, growth, rp, grant, grantPending, closing: opening + grant + growth - withdrawals.reduce((sum, amount) => sum + amount, 0)};
 }
 
 // Seat indices run from the upper left, down the faculty side, then up the student side.
@@ -40,7 +49,7 @@ function advance(game, move) {
     return;
   }
   const choices = menus.map((menu,i) => menu[game.selected[i]]);
-  game.history.push(settlement(game.history.at(-1)?.closing ?? openingCents, choices));
+  game.history.push(settlement(game.history.at(-1)?.closing ?? openingCents, choices, game.history.at(-1)));
   if (game.history.length < totalWeeks) {
     game.turn = 0;
     game.selected.fill(null);
