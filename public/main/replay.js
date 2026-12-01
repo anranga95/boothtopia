@@ -1,7 +1,7 @@
 'use strict';
 const {roles,conditions,moves,simulate,summary,calendar}=MainLab;
 const $=id=>document.getElementById(id), f=n=>n.toFixed(1);
-const names=[['Paper','Mentor / design','Personal time'],['Fund awards','Sponsor outreach','Personal time'],['Recruit for a job','Fieldwork','Life XP']];
+const individualActions=['Write a research paper','Fund student awards','Interview for a job'];
 const factors=['Promise','Deadline','Life XP'];
 const edits=conditions.map(()=>({}));
 let draws=[],lastSettlement='';
@@ -54,6 +54,26 @@ function paintBoard(w){
    lastSettlement=settlement;
  }
 }
+function playerCard(decision, i, project){
+ const {role,move,scores,card}=decision;
+ const actions=[individualActions[i],project.build[i],card.trip?'Take a trip':'Take personal time'];
+ const buttons=moves.map((category,j)=>{
+   const selected=category===move;
+   return `<button data-player="${i}" data-move="${category}" aria-pressed="${selected}" class="${selected?'picked':''}">
+     <small>${category}</small><strong>${actions[j]}</strong><em>${f(scores[j])} expected pts</em>
+   </button>`;
+ }).join('');
+ const deadline=card.deadline?(i===2?'Interview deadline':'Calendar deadline'):card.late?(i===2?'Late interview deadline':'Late deadline'):'Open calendar';
+ const commitment=decision.pledged?(move==='Build'?'Promise kept':'Promise broken'):'No promise';
+ const partner=project.pair.includes(i)?'Required partner':'Supporting role';
+ const choice=decision.manual?'Your move':'Played';
+ return `<article class="agent" tabindex="-1" id="player-${i}" style="--accent:${['#46586e','#866341','#741e38'][i]}">
+   <h2><i class="rolecoin piece-${i}">${['P','A','S'][i]}</i>${role}<span>${partner}</span></h2>
+   <p>${deadline} · Energy ${decision.energy}/3 · ${commitment}</p>
+   <div class="scores" role="group" aria-label="${role} moves">${buttons}</div>
+   <p>${choice}: ${actions[moves.indexOf(move)]} · Earned ${f(decision.realized)} pts · ${Math.round(decision.q*100)}% chance required peers build${decision.manual?' · Script chose '+decision.policyMove:''}</p>
+ </article>`;
+}
 function paint(){
  const run=runs[mode],w=run[week],pledges=w.decisions.filter(d=>d.pledged).map(d=>d.role);
  $('condition').value=mode;$('week').value=week;$('back').disabled=!week;$('next').disabled=week===9;
@@ -63,13 +83,12 @@ function paint(){
  $('promises').textContent=conditions[mode].talk?'Morning promises to build: '+(pledges.join(', ')||'none')+'.':'Silent condition · no morning promises.';
  $('fund').textContent=f(w.opening)+' → '+f(w.fund);
  $('receipt').textContent=w.uses+' Use × '+f(.1*w.opening)+' spent · '+f(w.success?.2*w.opening:0)+' sponsor match.';
- const initials=['P','A','S'];
  paintBoard(w);
  const edited=Object.keys(edits[mode]).length>0;
  $('undo').disabled=!edited;
  $('hand-state').textContent=edited?'PLAYER HANDS · YOUR RUN':'PLAYER HANDS · SCRIPTED RUN';
  $('rounds').innerHTML=run.map((_,i)=>'<button data-week="'+i+'" aria-label="Week '+(i+1)+'" aria-current="'+(i===week?'step':'false')+'">'+(i+1)+'</button>').join('');
- $('cards').innerHTML=w.decisions.map((d,i)=>'<article class="agent" tabindex="-1" id="player-'+i+'" style="--accent:'+['#46586e','#866341','#741e38'][i]+'"><h2><i class="rolecoin piece-'+i+'">'+initials[i]+'</i>'+d.role+'<span>'+d.move+' · '+names[i][moves.indexOf(d.move)]+'</span></h2><p>'+ (d.card.deadline?(i===2?'Interview deadline':'Calendar deadline'):d.card.late?(i===2?'Late interview deadline':'Late deadline'):'Open calendar')+' · '+(d.card.trip?'Personal opportunity · ':'')+'Energy '+d.energy+'/3 · '+(d.pledged?(d.move==='Build'?'Promise kept':'Promise broken'):'No promise')+'</p><div class="scores">'+moves.map((m,j)=>'<button data-player="'+i+'" data-move="'+m+'" aria-label="'+d.role+': choose '+m+'" aria-pressed="'+(d.move===m)+'" class="'+(d.move===m?'picked':'')+'">'+m+' '+f(d.scores[j])+'</button>').join('')+'</div><p>'+ (d.manual?'Your move · scripted choice: '+d.policyMove:'Expected move payoffs')+' · '+Math.round(d.q*100)+'% chance required peers build · earned '+f(d.realized)+'</p></article>').join('');
+ $('cards').innerHTML=w.decisions.map((decision,i)=>playerCard(decision,i,w.project)).join('');
  $('jumps').innerHTML=factors.map((factor,k)=>'<button data-factor="'+k+'" '+(flips(run,factor).length?'':'disabled')+'>'+factor+' flips ('+flips(run,factor).length+') →</button>').join('');
  const events=flips(run).filter(e=>e.j===week);
  const show=selected??events[0];

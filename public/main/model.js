@@ -3,9 +3,9 @@
 const MainLab = (() => {
  const roles=['Professor','Administration','Student'];
  const projects=[
-   {name:'Industry field study',pair:[0,2]},
-   {name:'Research donor briefing',pair:[0,1]},
-   {name:'Scholarship showcase',pair:[1,2]}
+   {name:'Industry field study',pair:[0,2],build:['Design the field study','Coordinate with the firm','Interview field partners']},
+   {name:'Research donor briefing',pair:[0,1],build:['Present research findings','Pitch the donor','Prepare case evidence']},
+   {name:'Scholarship showcase',pair:[1,2],build:['Coach student presenters','Secure a scholarship sponsor','Present a student project']}
  ];
  const conditions=[
    {name:'Hidden · talk',visible:false,talk:true},
