@@ -1,21 +1,58 @@
 'use strict';
 const {roles,conditions,moves,simulate,summary,calendar}=MainLab;
 const $=id=>document.getElementById(id), f=n=>n.toFixed(1);
-const names=[['Paper','Mentor / design','Personal time'],['Fund awards','Sponsor outreach','Personal time'],['Recruit','Fieldwork','Life XP']];
+const names=[['Paper','Mentor / design','Personal time'],['Fund awards','Sponsor outreach','Personal time'],['Recruit for a job','Fieldwork','Life XP']];
 const factors=['Promise','Deadline','Life XP'];
+const edits=conditions.map(()=>({}));
+let draws=[],lastSettlement='';
 let runs=[],week=0,mode=0,timer=null,selected=null;
 function stop(){clearInterval(timer);timer=null;}
 function configure(){
  if(!$('seed').value || !$('seed').checkValidity()){$('seed').reportValidity();return;}
  stop();week=0;selected=null;
- const draws=calendar(Number($('seed').value));
+ edits.forEach((_,i)=>edits[i]={});
+ draws=calendar(Number($('seed').value));
  runs=conditions.map(c=>simulate(draws,c));paint();
 }
 function selectWeek(i){stop();week=i;selected=null;paint();}
 function table(headers,rows){return '<table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table>';}
 function row(cells,active){return '<tr class="'+(active?'active':'')+'">'+cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>';}
 function flips(run,factor){
- return run.flatMap((w,j)=>w.decisions.flatMap((d,i)=>d.checks.filter(t=>t.move!==d.move && (!factor||t.factor===factor)).map(t=>({j,i,t}))));
+ return run.flatMap((w,j)=>w.decisions.flatMap((d,i)=>d.checks.filter(t=>!d.manual && t.move!==d.move && (!factor||t.factor===factor)).map(t=>({j,i,t}))));
+}
+// Coordinates locate each tile's center as a percentage of the board.
+const spaces=[
+ {name:'Faculty Office',action:'Use',x:35,y:21,art:'50% 0%'},
+ {name:'Funding Office',action:'Use',x:64,y:21,art:'100% 0%'},
+ {name:'Career Fair',action:'Use',x:20,y:51,art:'0% 0%'},
+ {name:'Winter Garden',action:'Build',x:50,y:51,art:'0% 100%'},
+ {name:'Lakefront',action:'Recover',x:65,y:81,art:'50% 100%'},
+ {name:'Sponsor',action:'Match',x:80,y:51,art:'100% 100%'}
+];
+$('hexes').innerHTML=spaces.map((s,i)=>'<div class="hex hex-'+i+'" style="left:'+s.x+'%;top:'+s.y+'%;--art:'+s.art+'"><div><b>'+s.name+'</b><small>'+s.action+'</small></div></div>').join('');
+$('pins').innerHTML=roles.map((r,i)=>'<button class="piece piece-'+i+'" data-role="'+i+'" type="button">'+['P','A','S'][i]+'</button>').join('');
+function paintBoard(w){
+ const destinations=w.decisions.map((d,i)=>d.move==='Use'?i:d.move==='Build'?3:4);
+ destinations.forEach((tile,i)=>{
+   const spot=spaces[tile],members=roles.map((_,j)=>j).filter(j=>destinations[j]===tile);
+   const piece=$('pins').children[i];
+   piece.style.left=(spot.x+(members.indexOf(i)-(members.length-1)/2)*5.7)+'%';
+   piece.style.top=(spot.y+9)+'%';
+   piece.title=roles[i]+' at '+spot.name+' · inspect card';
+   piece.setAttribute('aria-label',piece.title);
+ });
+ const token=$('match-token'),amount=f(w.opening*.2);
+ token.textContent=amount;
+ token.setAttribute('aria-label','Sponsor match '+amount+(w.success?' collected at the Winter Garden':' held at Sponsor'));
+ token.title=token.getAttribute('aria-label');
+ token.dataset.earned=String(w.success);
+ const settlement=[$('seed').value,mode,week,w.success,amount].join('/');
+ if(lastSettlement!==settlement){
+   token.getAnimations().forEach(anim=>anim.cancel());
+   if(w.success && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+     token.animate([{left:'80%'},{left:'80%',offset:.25},{left:'50%'}],{duration:850,easing:'ease-in-out'});
+   lastSettlement=settlement;
+ }
 }
 function paint(){
  const run=runs[mode],w=run[week],pledges=w.decisions.filter(d=>d.pledged).map(d=>d.role);
@@ -26,8 +63,13 @@ function paint(){
  $('promises').textContent=conditions[mode].talk?'Morning promises to build: '+(pledges.join(', ')||'none')+'.':'Silent condition · no morning promises.';
  $('fund').textContent=f(w.opening)+' → '+f(w.fund);
  $('receipt').textContent=w.uses+' Use × '+f(.1*w.opening)+' spent · '+f(w.success?.2*w.opening:0)+' sponsor match.';
- $('pins').innerHTML=w.decisions.map((d,i)=>'<b style="top:'+ [45,65,86][i]+'%">'+d.role+' · '+d.move+'</b>').join('');
- $('cards').innerHTML=w.decisions.map((d,i)=>'<article class="agent" style="--accent:'+['#46586e','#866341','#741e38'][i]+'"><h2>'+d.role+'<span>'+d.move+' · '+names[i][moves.indexOf(d.move)]+'</span></h2><p>'+ (d.card.deadline?'Calendar deadline':d.card.late?'Late deadline':'Open calendar')+' · '+(d.card.trip?'Personal opportunity · ':'')+'Energy '+d.energy+'/3 · '+(d.pledged?(d.move==='Build'?'Promise kept':'Promise broken'):'No promise')+'</p><div class="scores">'+moves.map((m,j)=>'<span class="'+(d.move===m?'picked':'')+'">'+m+' '+f(d.scores[j])+'</span>').join('')+'</div><p>Expected move payoffs · '+Math.round(d.q*100)+'% chance required peers build · earned '+f(d.realized)+'</p></article>').join('');
+ const initials=['P','A','S'];
+ paintBoard(w);
+ const edited=Object.keys(edits[mode]).length>0;
+ $('undo').disabled=!edited;
+ $('hand-state').textContent=edited?'PLAYER HANDS · YOUR RUN':'PLAYER HANDS · SCRIPTED RUN';
+ $('rounds').innerHTML=run.map((_,i)=>'<button data-week="'+i+'" aria-label="Week '+(i+1)+'" aria-current="'+(i===week?'step':'false')+'">'+(i+1)+'</button>').join('');
+ $('cards').innerHTML=w.decisions.map((d,i)=>'<article class="agent" tabindex="-1" id="player-'+i+'" style="--accent:'+['#46586e','#866341','#741e38'][i]+'"><h2><i class="rolecoin piece-'+i+'">'+initials[i]+'</i>'+d.role+'<span>'+d.move+' · '+names[i][moves.indexOf(d.move)]+'</span></h2><p>'+ (d.card.deadline?(i===2?'Interview deadline':'Calendar deadline'):d.card.late?(i===2?'Late interview deadline':'Late deadline'):'Open calendar')+' · '+(d.card.trip?'Personal opportunity · ':'')+'Energy '+d.energy+'/3 · '+(d.pledged?(d.move==='Build'?'Promise kept':'Promise broken'):'No promise')+'</p><div class="scores">'+moves.map((m,j)=>'<button data-player="'+i+'" data-move="'+m+'" aria-label="'+d.role+': choose '+m+'" aria-pressed="'+(d.move===m)+'" class="'+(d.move===m?'picked':'')+'">'+m+' '+f(d.scores[j])+'</button>').join('')+'</div><p>'+ (d.manual?'Your move · scripted choice: '+d.policyMove:'Expected move payoffs')+' · '+Math.round(d.q*100)+'% chance required peers build · earned '+f(d.realized)+'</p></article>').join('');
  $('jumps').innerHTML=factors.map((factor,k)=>'<button data-factor="'+k+'" '+(flips(run,factor).length?'':'disabled')+'>'+factor+' flips ('+flips(run,factor).length+') →</button>').join('');
  const events=flips(run).filter(e=>e.j===week);
  const show=selected??events[0];
@@ -35,7 +77,7 @@ function paint(){
    const d=w.decisions[show.i],test=show.t;
    $('detail').textContent='Week '+w.week+' · '+d.role+' chose '+d.move+' ('+f(d.scores[moves.indexOf(d.move)])+'). Without '+({Promise:'the incoming promise signal',Deadline:'their deadline premium','Life XP':'their Life XP reward'}[test.factor])+', '+d.move+' scores '+f(test.scores[moves.indexOf(d.move)])+' and '+test.move+' wins ('+f(test.scores[moves.indexOf(test.move)])+').';
  }else $('detail').textContent='No single tested input flips a move this week.';
- $('paired').innerHTML=table(['Condition',...roles,'Match','Closing fund'],runs.map((r,k)=>row(['<button data-mode="'+k+'">'+conditions[k].name+'</button>',...r[week].decisions.map(d=>d.move),r[week].success?'Earned':'Missed',f(r[week].fund)],k===mode)));
+ $('paired').innerHTML=table(['Condition',...roles,'Match','Closing fund'],runs.map((r,k)=>row(['<button data-mode="'+k+'">'+conditions[k].name+(Object.keys(edits[k]).length?' *':'')+'</button>',...r[week].decisions.map(d=>d.move),r[week].success?'Earned':'Missed',f(r[week].fund)],k===mode)));
 }
 $('jumps').onclick=e=>{
  const b=e.target.closest('[data-factor]');if(!b)return;
@@ -44,6 +86,16 @@ $('jumps').onclick=e=>{
  selected=current>=0?items[(current+1)%items.length]:items.find(x=>x.j>=week)||items[0];
  stop();week=selected.j;paint();
 };
+$('rounds').onclick=e=>{const b=e.target.closest('[data-week]');if(b)selectWeek(+b.dataset.week);};
+$('pins').onclick=e=>{const b=e.target.closest('[data-role]');if(b){stop();paint();$('player-'+b.dataset.role).focus();}};
+$('cards').onclick=e=>{
+ const b=e.target.closest('[data-move]');if(!b)return;
+ const i=Number(b.dataset.player);
+ (edits[mode][week]??={})[i]=b.dataset.move;
+ stop();selected=null;runs[mode]=simulate(draws,conditions[mode],edits[mode]);paint();
+ $('cards').querySelector('[data-player="'+i+'"][data-move="'+b.dataset.move+'"]').focus({preventScroll:true});
+};
+$('undo').onclick=()=>{stop();selected=null;edits[mode]={};runs[mode]=simulate(draws,conditions[mode]);paint();};
 function selectMode(k){mode=k;stop();selected=null;paint();}
 $('paired').onclick=e=>{const b=e.target.closest('[data-mode]');if(b)selectMode(+b.dataset.mode);};
 $('condition').replaceChildren(...conditions.map((c,i)=>new Option(c.name,i)));

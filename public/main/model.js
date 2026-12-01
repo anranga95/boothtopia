@@ -27,7 +27,7 @@ const MainLab = (() => {
    }))}));
  }
  function choose(scores){return moves[scores.indexOf(Math.max(...scores))];}
- function simulate(draws,condition){
+ function simulate(draws,condition,overrides={}){
    let fund=100,energy=[3,3,3],totals=[0,0,0],life=[0,0,0];
    const promises=[0,0,0],kept=[0,0,0];
    return draws.map(({project,cards},index)=>{
@@ -49,13 +49,16 @@ const MainLab = (() => {
        const successReward=[13,14,12][i],xp=2+(card.trip?5:0);
        const rest=1.5*(3-energy[i]);
        const scores=[baseUse+premium,q*successReward,xp+rest];
-       const move=choose(scores);
+       const policyMove=choose(scores);
+       const chosen=overrides[index]?.[i];
+       const manual=moves.includes(chosen);
+       const move=manual?chosen:policyMove;
        const checks=[
          {factor:'Promise',scores:[scores[0],forecast(false)*successReward,scores[2]]},
          {factor:'Deadline',scores:[baseUse,scores[1],scores[2]]},
          {factor:'Life XP',scores:[scores[0],scores[1],rest]}
        ].map(test=>({...test,move:choose(test.scores)}));
-       return {role,move,scores,q,xp,rest,successReward,checks,energy:energy[i],card,pledged:pledged[i]};
+       return {role,move,manual,policyMove,scores,q,xp,rest,successReward,checks,energy:energy[i],card,pledged:pledged[i]};
      });
      const success=required.every(i=>decisions[i].move==='Build');
      const uses=decisions.filter(d=>d.move==='Use').length;
