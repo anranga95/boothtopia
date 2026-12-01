@@ -1,8 +1,8 @@
 'use strict';
 
 const activities = {
-  student: [['Recruit', 'Hawk'], ['Study', 'Open'], ['Network', 'Open'], ['Mentor', 'Dove'], ['Party', 'Open'], ['Recover', 'Open']],
-  professor: [['Research', 'Hawk'], ['Teach', 'Dove'], ['Guest lecture', 'Hawk'], ['Mentor', 'Dove'], ['Gamble', 'Hawk'], ['Recover', 'Open']]
+  student: [['Recruit', 'Hawk'], ['Study', 'Phoenix'], ['Network', 'Phoenix'], ['Mentor', 'Dove'], ['Party', 'Phoenix'], ['Recover', 'Phoenix']],
+  professor: [['Research', 'Hawk'], ['Teach', 'Dove'], ['Guest lecture', 'Hawk'], ['Mentor', 'Dove'], ['Gamble', 'Hawk'], ['Recover', 'Phoenix']]
 };
 const roles = ['student1','student2','professor1','professor2'];
 const labels = ['Student 1','Student 2','Prof. Polson','Dr. Percy S Zhai'];
