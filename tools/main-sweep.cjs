@@ -1,6 +1,6 @@
-// Rebuild the published summary: node tools/main-sweep.cjs > public/main/results.js
+// Rebuild the published summary: node tools/main-sweep.cjs > public/catan/results.js
 const assert=require('node:assert/strict');
-const {calendar,simulate,summary,conditions}=require('../public/main/model.js');
+const {calendar,simulate,summary,conditions}=require('../public/catan/model.js');
 const seeds=256;
 const rows=conditions.map(c=>({condition:c.name,projects:0,fund:0,life:0,totals:[0,0,0]}));
 for(let seed=1;seed<=seeds;seed++){
