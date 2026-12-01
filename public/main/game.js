@@ -5,14 +5,20 @@ const activities = {
   professor: [['Research', 'Hawk'], ['Teach', 'Dove'], ['Guest lecture', 'Hawk'], ['Mentor', 'Dove'], ['Gamble', 'Hawk'], ['Recover', 'Open']]
 };
 const roles = ['student1','student2','professor1','professor2'];
-const labels = ['Student 1','Student 2','Prof. Paulson','Dr. Percy S Zhai'];
+const labels = ['Student 1','Student 2','Prof. Polson','Dr. Percy S Zhai'];
 const menus = [activities.student,activities.student,activities.professor,activities.professor];
 const totalWeeks = 10;
 const openingCents = 10000;
+// Signed percentage of the Booth pool. Dove growth compounds within the week.
+function poolRate([name, type]) {
+  if (type === 'Hawk') return -10;
+  if (name === 'Teach') return 10;
+  return type === 'Dove' ? 20 : 0;
+}
 function settlement(opening, choices) {
-  const withdrawals = choices.map(([, type]) => type === 'Hawk' ? Math.round(opening / 10) : 0);
-  const doves = choices.filter(([, type]) => type === 'Dove').length;
-  const growth = Math.round(opening * (1.2 ** doves - 1));
+  const withdrawals = choices.map(choice => Math.round(opening * Math.max(0, -poolRate(choice)) / 100));
+  const multiplier = choices.reduce((product, choice) => product * (1 + Math.max(0, poolRate(choice)) / 100), 1);
+  const growth = Math.round(opening * (multiplier - 1));
   return {choices, withdrawals, growth, closing: opening + growth - withdrawals.reduce((sum, amount) => sum + amount, 0)};
 }
 

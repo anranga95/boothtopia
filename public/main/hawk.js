@@ -11,7 +11,9 @@ for (const [i, role] of roles.entries()) {
   menus[i].forEach(([name, type], index) => {
     const button = document.createElement('button');
     button.className = 'move ' + type.toLowerCase();
-    button.innerHTML = '<b>' + name + '</b><span>' + type + '</span>';
+    const rate = poolRate(menus[i][index]);
+    const percent = (rate < 0 ? '−' : rate > 0 ? '+' : '') + Math.abs(rate) + '%';
+    button.innerHTML = '<b>' + name + '</b><span>' + type + ' · ' + percent + '</span>';
     button.onclick = () => {
       if (mode === 'play' && turnOrder[games.play.turn] === i) takeTurn(index);
     };
@@ -32,6 +34,14 @@ function render() {
     Array.from(el(role).children).forEach((button, j) => {
       button.setAttribute('aria-pressed', String(selected[i] === j));
       button.disabled = mode !== 'play' || active !== i || complete;
+      if (active === i) {
+        const alternative = result.choices.slice();
+        alternative[i] = menus[i][j];
+        const delta = settlement(opening, alternative).closing - result.closing;
+        button.title = 'Change to projected pool: ' + (delta < 0 ? '−' : '+') + money(Math.abs(delta));
+      } else {
+        button.removeAttribute('title');
+      }
     });
     el(role + '-move').textContent = choices[i]?.[0] ?? (i === active ? 'Choosing…' : 'Waiting');
     el(role + '-bank').textContent = money(history.reduce((sum, entry) => sum + entry.withdrawals[i], 0));
