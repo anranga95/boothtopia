@@ -31,6 +31,6 @@ Small PRs are welcome. Bring a counterexample, a new policy, a clearer payoff di
 
 Illustrative payoffs and scripted benchmarks describe behavior inside the models. The live site runs locally in the browser. The comparison data in Charter Lab come from a seeded simulator. Relevant background includes [GovSim](https://github.com/giorgiopiatti/GovSim) and the [Career Path Lab](https://vsokolov.org/labs/career-path-lab.html).
 
-**[MAIN [WIP]](https://boothtopia-dev.anranga95.workers.dev/main/)** is the two-player Hawk or Dove prototype. Students and professors each choose one activity per week. The rules and assumptions are in the lab.
+**[MAIN [WIP]](https://boothtopia-dev.anranga95.workers.dev/main/)** is the four-player Hawk or Dove prototype. Students and professors each choose one activity per week. The rules and assumptions are in the lab.
 
 **[Catan](https://boothtopia-dev.anranga95.workers.dev/catan/)** preserves the ten-week Use / Build / Recover game, its four matched conditions and individual decision checks. Rebuild the published 256-seed means with `node tools/main-sweep.cjs > public/catan/results.js`. The model, policy and UI are isolated in `public/catan/`.
