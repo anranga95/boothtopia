@@ -1,6 +1,6 @@
 # BoothTopia
 
-A student-built economic simulation of one quarter at Harper Center. Three playable labs ask how individual incentives affect an institution. A fourth lens is open for discussion. The labs share a setting and a launcher. Each has its own assumptions, time scale and unit of value.
+A student-built economic simulation of one quarter at Harper Center. A main prototype and three companion labs ask how individual incentives affect an institution. A fourth lens is open for discussion. The labs share a setting and a launcher. Each has its own assumptions, time scale and unit of value.
 
 [Open the dev site](https://boothtopia-dev.anranga95.workers.dev/)
 
@@ -30,3 +30,5 @@ node tools/verify.cjs
 Small PRs are welcome. Bring a counterexample, a new policy, a clearer payoff display or an entirely different experiment. The four-lens structure is a working proposal. Read [the four-agent handoff](AGENTS.md) for source locations, candidate experiments and the release path. Open an issue to sketch an idea or branch directly for a working prototype.
 
 Illustrative payoffs and scripted benchmarks describe behavior inside the models. The live site runs locally in the browser. The comparison data in Charter Lab come from a seeded simulator. Relevant background includes [GovSim](https://github.com/giorgiopiatti/GovSim) and the [Career Path Lab](https://vsokolov.org/labs/career-path-lab.html).
+
+**[MAIN [WIP]](https://boothtopia-dev.anranga95.workers.dev/main/)** runs a ten-week Use / Build / Recover experiment. The first launcher card opens a matched replay with four conditions and individual decision checks. Rebuild the published 256-seed means with `node tools/main-sweep.cjs > public/main/results.js`. The model, policy and UI are isolated in `public/main/`.

@@ -132,3 +132,5 @@ body:has(#lab:not([hidden])) header{height:42px}
 
 #lab-list .proposed{padding:16px;background:var(--paper);border:1px dashed var(--line);border-radius:5px}
 @media(min-width:1000px){#lab-list{grid-template-columns:repeat(4,1fr)}}
+
+#lab-list .main-launch{grid-column:1/-1;background:#f1e7e7}
