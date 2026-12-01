@@ -5,7 +5,7 @@ const activities = {
   professor: [['Research', 'Hawk'], ['Teach', 'Dove'], ['Guest lecture', 'Hawk'], ['Mentor', 'Dove'], ['Gamble', 'Hawk'], ['Recover', 'Open']]
 };
 const roles = ['student1','student2','professor1','professor2'];
-const labels = ['Student 1','Student 2','Professor 1','Professor 2'];
+const labels = ['Student 1','Student 2','Prof. Paulson','Dr. Percy Zai'];
 const menus = [activities.student,activities.student,activities.professor,activities.professor];
 const totalWeeks = 10;
 const openingCents = 10000;
