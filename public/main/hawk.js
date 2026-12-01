@@ -13,7 +13,7 @@ for (const [i, role] of roles.entries()) {
     button.className = 'move ' + type.toLowerCase();
     const rate = poolRate(menus[i][index]);
     const percent = (rate < 0 ? '−' : rate > 0 ? '+' : '') + Math.abs(rate) + '%';
-    button.innerHTML = '<b>' + name + '</b><span>' + type + ' · ' + percent + '</span><small></small>';
+    button.innerHTML = '<b>' + name + '</b><span>' + type + '<i class="rate"> | ' + percent + '</i></span><small></small>';
     button.onclick = () => {
       if (mode === 'play' && turnOrder[games.play.turn] === i) takeTurn(index);
     };
@@ -41,18 +41,16 @@ function render() {
       alternative[i] = menus[i][j];
       const delta = settlement(base, alternative).closing - without;
       const points = reputationGain(alternative[i]);
-      button.querySelector('small').textContent = (delta < 0 ? '−' : delta > 0 ? '+' : '') + money(Math.abs(delta)) + ' · ' + (points ? '+' : '') + points + ' RP';
+      button.querySelector('small').textContent = (delta < 0 ? '−' : delta > 0 ? '+' : '') + money(Math.abs(delta)) + ' | ' + (points ? '+' : '') + points + ' RP';
 
     });
     el(role + '-move').textContent = choices[i]?.[0] ?? (i === active ? 'Choosing…' : 'Waiting');
     el(role + '-bank').textContent = money(history.reduce((sum, entry) => sum + entry.withdrawals[i], 0));
   }
   const weekNumber = Math.min(history.length + 1, totalWeeks);
-  el('phase').textContent = complete ? 'Quarter complete' : 'Week ' + weekNumber + ' · ' + turn + '/4 moves';
-  el('prompt').textContent = complete ? 'All ten weeks settled' : active === undefined ? (mode === 'play' ? 'Four moves in. Settle the week.' : 'Four moves in. Weekly result ready.') :
-    mode === 'play' ? labels[active] + ', choose your move.' : labels[active] + ' · random move' + (paused ? ' (paused)' : '');
+  el('phase').textContent = complete ? 'Quarter complete' : 'Week ' + weekNumber + ' | ' + turn + '/4 moves';
   for (const name of Object.keys(games)) el(name).setAttribute('aria-pressed', String(name === mode));
-  el('coin').hidden = complete;
+  el('coin').hidden = active === undefined;
   positionCoin();
   el('week').textContent = complete ? '10 weeks settled' : 'Week ' + weekNumber + ' of ' + totalWeeks;
   Array.from(track.children).forEach((mark, i) => {
@@ -60,18 +58,11 @@ function render() {
   });
   el('pool').textContent = money(opening);
   el('rp').textContent = latest?.rp ?? 0;
-  const paidWeek = history.findIndex(entry => entry.grant > 0);
-  el('sponsor').textContent = paidWeek >= 0 ? '$40 grant paid in week ' + (paidWeek + 1) :
-    latest?.grantPending ? (complete ? 'Threshold reached at quarter end · no payment this quarter' : '$40 grant due at this week’s close') :
-    result.grantPending ? (weekNumber < totalWeeks ? 'On settlement: $40 grant due at close of week ' + (weekNumber + 1) : 'Threshold would be reached after the final payment window') :
-    'Sponsor grant · ' + result.rp + ' / ' + grantThreshold + ' RP projected';
-  el('preview-label').textContent = complete ? 'Final Booth pool' : 'Pool after ' + turn + ' of 4 moves';
-  el('preview').textContent = money(result.closing) + ' · ' + result.rp + ' RP';
-  const effects = result.choices.flatMap(([, type], i) =>
-    type === 'Hawk' ? [labels[i] + ' takes ' + money(result.withdrawals[i])] : []);
-  if (result.grant) effects.push('Sponsor adds ' + money(result.grant));
-  if (result.growth) effects.push('Dove growth adds ' + money(result.growth));
-  el('receipt').textContent = (effects.join(' · ') || (turn ? 'These moves leave the pool unchanged' : 'Waiting for the first move')) + '.';
+  el('week-impact').hidden = !turn || complete;
+  const cashChange = result.closing - opening;
+  const rpChange = result.rp - (latest?.rp ?? 0);
+  el('preview').textContent = (cashChange < 0 ? '−' : cashChange > 0 ? '+' : '') +
+    money(Math.abs(cashChange)) + ' funding | ' + (rpChange ? '+' : '') + rpChange + ' RP';
   el('settle').textContent = complete ? 'Quarter complete' : mode === 'spectate' ? (paused ? '▶ Resume' : 'Ⅱ Pause') : 'Settle week ' + weekNumber;
   el('settle').disabled = complete || (mode === 'play' && turn < 4);
   el('step').hidden = mode !== 'spectate';
