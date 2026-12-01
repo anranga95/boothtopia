@@ -72,12 +72,12 @@ for (let i = 0; i < totalWeeks; i++) track.append(document.createElement('i'));
 
 function positionCoin() {
   const active = turnOrder[Math.min(games[mode].turn, turnOrder.length - 1)];
-  const pin = document.querySelector('.token-' + roles[active]);
+  const card = document.querySelector('.seat.' + roles[active]);
   const coin = el('coin');
-  coin.style.left = (pin.offsetLeft + pin.offsetWidth / 2) + 'px';
-  coin.style.top = pin.offsetTop + 'px';
+  coin.style.left = (card.offsetLeft + card.offsetWidth - 10 - coin.offsetWidth) + 'px';
+  coin.style.top = (card.offsetTop + 8) + 'px';
 }
-new ResizeObserver(positionCoin).observe(document.querySelector('.scene'));
+new ResizeObserver(positionCoin).observe(document.querySelector('.workspace'));
 
 function schedule() {
   clearTimeout(timer);
