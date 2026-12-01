@@ -42,15 +42,22 @@ function render() {
       button.setAttribute('aria-pressed', String(selected[role] === j));
       button.disabled = complete;
     });
+    el(role + '-move').textContent = choices[i][0];
     el(role + '-bank').textContent = money(history.reduce((sum, entry) => sum + entry.withdrawals[i], 0));
   }
-  el('phase').textContent = complete ? 'QUARTER COMPLETE' : 'WEEK';
-  el('week').textContent = Math.min(history.length + 1, totalWeeks) + ' / ' + totalWeeks;
+  const weekNumber = Math.min(history.length + 1, totalWeeks);
+  el('phase').textContent = complete ? 'Quarter complete' : 'Week ' + weekNumber + ' · Planning';
+  el('week').textContent = complete ? '10 weeks settled' : 'Week ' + weekNumber + ' of ' + totalWeeks;
+  Array.from(track.children).forEach((mark, i) => {
+    mark.className = i < history.length ? 'settled' : i === history.length ? 'current' : '';
+  });
   el('pool').textContent = money(opening);
-  el('preview-label').textContent = complete ? 'QUARTER CHANGE' : 'AFTER THESE MOVES';
-  const change = opening - openingCents;
-  el('preview').textContent = complete ? (change < 0 ? '−' : '+') + money(Math.abs(change)) : money(result.closing);
-  el('receipt').textContent = (complete ? 'Final week. ' : '') + 'Student takes ' + money(result.withdrawals[0]) + '. Professor takes ' + money(result.withdrawals[1]) + '. Doves add ' + money(result.growth) + '.';
+  el('preview-label').textContent = complete ? 'Final Booth pool' : 'Pool after these moves';
+  el('preview').textContent = money(result.closing);
+  const effects = result.choices.flatMap(([, type], i) =>
+    type === 'Hawk' ? [(i === 0 ? 'Student' : 'Professor') + ' takes ' + money(result.withdrawals[i])] : []);
+  if (result.growth) effects.push('Dove growth adds ' + money(result.growth));
+  el('receipt').textContent = (effects.join(' · ') || 'Both moves leave the pool unchanged') + '.';
   el('settle').textContent = complete ? 'Quarter settled' : 'Settle week ' + (history.length + 1) + ' →';
   el('settle').disabled = complete;
   el('reset').disabled = !history.length;
@@ -61,6 +68,9 @@ function render() {
       '<td>' + name + ' <small>' + type + '</small></td>').join('') + '<td>' + money(entry.closing) + '</td></tr>'
   ).reverse().join('');
 }
+
+const track = document.querySelector('.track');
+for (let i = 0; i < totalWeeks; i++) track.append(document.createElement('i'));
 
 el('settle').onclick = () => {
   if (history.length >= totalWeeks) return;

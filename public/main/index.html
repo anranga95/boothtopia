@@ -3,18 +3,34 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MAIN [WIP] · Hawk or Dove · BoothTopia</title>
-  <link rel="stylesheet" href="hawk.css"><script defer src="hawk.js"></script>
+  <link rel="stylesheet" href="hawk.css?v=harper-scene"><script defer src="hawk.js?v=harper-scene"></script>
 </head>
 <body>
   <header><div><a class="brand" href="../"><i>Bt</i> BoothTopia</a><span>MAIN [WIP]</span></div><a href="../#lab-list">All labs ↗</a></header>
   <main>
-    <section class="intro"><div><small>HARPER CENTER &nbsp; / &nbsp; WINTER 2027</small><h1>Hawk or Dove?</h1><p>Two players share one Booth pool. Choose an activity for each, then settle the week together.</p></div><div class="week"><small id="phase">WEEK</small><strong id="week"></strong></div></section>
-    <div class="key"><span><b>Hawk</b> Take 10% for yourself</span><span><b>Dove</b> Grow the pool by 20%</span><span><b>Open</b> Effect undecided</span></div>
-    <div class="tabletop">
-      <section class="hand" aria-labelledby="student-title"><h2 id="student-title">Student</h2><p>Choose one activity</p><div id="student" class="moves" role="group" aria-label="Student activities"></div><div class="balance">Private balance <b id="student-bank"></b></div></section>
-      <section class="pool" aria-labelledby="pool-title"><h2 id="pool-title">Booth pool</h2><div class="coin"><span id="pool"></span></div><small id="preview-label">AFTER THESE MOVES</small><strong id="preview"></strong><p id="receipt" aria-live="polite"></p><button id="settle">Settle week →</button></section>
-      <section class="hand" aria-labelledby="professor-title"><h2 id="professor-title">Professor</h2><p>Choose one activity</p><div id="professor" class="moves" role="group" aria-label="Professor activities"></div><div class="balance">Private balance <b id="professor-bank"></b></div></section>
+    <section class="intro"><small>HARPER CENTER &nbsp; / &nbsp; WINTER 2027</small><h1>Hawk or Dove?</h1><p>Choose a move for each player, preview the shared pool, then settle the week.</p></section>
+    <div class="workspace">
+      <section class="panel campus" aria-label="Harper Center and player balances">
+        <div class="toolbar"><b>Harper Center</b><span id="phase"></span></div>
+        <div class="scene">
+          <img src="../assets/harper-illustrated-section.jpg" alt="A cutaway of Harper Center with faculty offices above a tiered classroom." width="1536" height="1024">
+          <div class="meter"><small>Booth pool</small><strong id="pool"></strong></div>
+          <div class="pin faculty"><b>Professor</b><span id="professor-move"></span></div>
+          <div class="pin classroom"><b>Student</b><span id="student-move"></span></div>
+        </div>
+        <div class="balances"><span>Student balance <b id="student-bank"></b></span><span>Professor balance <b id="professor-bank"></b></span></div>
+      </section>
+      <section class="panel decisions" aria-labelledby="moves-heading">
+        <h2 id="moves-heading">This week’s moves</h2>
+        <div class="key"><span><b>Hawk</b> Take 10%</span><span><b>Dove</b> Grow pool 20%</span><span><b>Open</b> No effect yet</span></div>
+        <div class="hands">
+          <section><h3>Student</h3><div id="student" class="moves" role="group" aria-label="Student activities"></div></section>
+          <section><h3>Professor</h3><div id="professor" class="moves" role="group" aria-label="Professor activities"></div></section>
+        </div>
+        <div class="preview"><div><span id="preview-label"></span><strong id="preview"></strong></div><p id="receipt" aria-live="polite"></p></div>
+      </section>
     </div>
+    <div class="panel transport"><button id="settle">Settle week →</button><div class="track" aria-hidden="true"></div><span id="week"></span></div>
     <details class="rules"><summary>How the pool works</summary><p><b>Hawk</b> takes 10% of the opening pool for that player’s private balance. Each <b>Dove</b> multiplies the opening pool by 1.2. Settle both moves together by applying growth and then subtracting the withdrawals. From $100, two Hawks leave $80, a Hawk and a Dove leave $110, and two Doves leave $144.</p><p><b>Open</b> marks an activity whose effect the team has yet to assign. In this prototype it passes the turn with zero transfer or growth. Both players start with $0 in private funds. Balances use simulation dollars and settle to the nearest cent each week.</p></details>
     <section class="history"><div><h2>Quarter ledger</h2><button id="reset" disabled>Start over</button></div><p id="empty">Settle the first week to record both moves.</p><div id="ledger" hidden><table><thead><tr><th>Week</th><th>Student</th><th>Professor</th><th>Booth pool</th></tr></thead><tbody></tbody></table></div></section>
   </main>
