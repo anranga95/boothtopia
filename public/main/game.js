@@ -26,7 +26,7 @@ const Harper = (() => {
   }
   function newGame(seed, parameters = defaults) {
     return {
-      seed, parameters: {...parameters}, history: [], selected: [null,null,null,null], turn: 0,
+      seed, profiles: assignProfiles(seed), parameters: {...parameters}, history: [], selected: [null,null,null,null], turn: 0,
       state: {week:1, cash:1000, restricted:0, wallets:[100,100,100,100], energy:[3,3,3,3],
         social:[0,0,0,0], prep:[0,0], offers:[null,null], introductions:0, draft:0, pilots:0, rp:0,
         returning:false, presented:false, application:null}
@@ -124,10 +124,45 @@ const Harper = (() => {
     game.history.push(entry); game.state = entry.state;
     game.turn = 0; game.selected = [null,null,null,null];
   }
-  function randomMove(game) {
+  // Prototype preference weights. Unlisted activities retain weight 1.
+  const profiles = {
+    'Career seeker': {Recruit:5, Network:3, Study:2},
+    'Peer organizer': {Mentor:5, 'Help proposal':5, Party:2, Network:2},
+    'Investigator': {'Write paper':5, 'Run pilot':4},
+    'Educator': {Teach:5, Mentor:4, 'Guest lecture':2}
+  };
+  function assignProfiles(seed) {
+    const students = ['Career seeker','Peer organizer'];
+    const professors = ['Investigator','Educator'];
+    if (draw(seed,0,31)<.5) students.reverse();
+    if (draw(seed,0,32)<.5) professors.reverse();
+    return students.concat(professors);
+  }
+  function contextWeight(game,seat,name) {
+    if (name==='Recover' && game.state.energy[seat]===0) return 4;
+    if (name==='Recruit' && game.state.week===interviewWeek[seat]) return 3;
+    if (name==='Help proposal' && game.selected.includes(name)) return .25;
+    return 1;
+  }
+  function moveOdds(game,policy='personality') {
     const seat = order[game.turn];
-    const valid = menus[seat].filter(([name]) => info(game,seat,name).allowed);
-    return valid[Math.floor(draw(game.seed,game.state.week,10+seat)*valid.length)][0];
+    if (seat===undefined || game.history.length===10) return [];
+    const options = menus[seat].filter(([name])=>info(game,seat,name).allowed);
+    const weights = options.map(([name])=>{
+      const preference = policy==='personality' ? profiles[game.profiles[seat]][name] ?? 1 : 1;
+      return preference * (policy==='uniform' ? 1 : contextWeight(game,seat,name));
+    });
+    const total = weights.reduce((sum,w)=>sum+w,0);
+    return options.map(([name],i)=>({name,probability:weights[i]/total}));
+  }
+  function randomMove(game,policy='personality') {
+    const options = moveOdds(game,policy);
+    let roll = draw(game.seed,game.state.week,10+order[game.turn]);
+    for (const option of options) {
+      roll -= option.probability;
+      if (roll<0) return option.name;
+    }
+    return options.at(-1).name;
   }
   // Scripted matched position. Other seats make identical choices in both branches.
   function fork(seed, move, parameters = defaults) {
@@ -152,6 +187,6 @@ const Harper = (() => {
     const papers = Array(10).fill(15).concat(cites).sort((a,b)=>b-a);
     return {published,cites,h:papers.filter((count,i)=>count>=i+1).length};
   }
-  return {roles,labels,order,menus,newGame,info,advance,randomMove,fork,defaults,award,salaryGap,citationOutlook};
+  return {roles,labels,order,menus,newGame,info,advance,moveOdds,randomMove,fork,defaults,award,salaryGap,citationOutlook};
 })();
 if (typeof module !== 'undefined') module.exports = Harper;

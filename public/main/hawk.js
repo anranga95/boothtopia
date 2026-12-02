@@ -13,6 +13,7 @@ function lift(key, base, maximum) {
 }
 function simulate(seed, branch) {
   const game = newGame(seed, branch ? {careerLift:lift('career',.02,10),grantLift:lift('grant',.20,50)} : Harper.defaults);
+  game.scripted = Boolean(branch);
   const script = branch ? Harper.fork(seed,branch==='proposal'?'Help proposal':'Recruit',game.parameters) : null;
   const frames = [structuredClone(game)];
   while (game.history.length < 10) {
@@ -46,16 +47,22 @@ function render() {
   const game = games[mode], {history,selected,turn,state:s} = game;
   const complete = history.length === 10, active = complete ? undefined : order[turn];
   const latest = history.at(-1), week = Math.min(10,s.week);
+  const modeled = mode==='spectate' && !game.scripted;
+  const odds = modeled ? Harper.moveOdds(game) : [];
+  el('profile-note').textContent = modeled ? roles.map((role,i)=>Harper.labels[i]+' — '+game.profiles[i]).join(' | ') : game.scripted ? 'This highlight follows a fixed sequence of moves.' : 'Human players choose their own moves.';
   for (const [i,role] of roles.entries()) {
     document.querySelector('.seat.'+role).classList.toggle('active-seat',i===active);
     Array.from(el(role).children).forEach((button,j) => {
       const [name] = menus[i][j], quote = info(game,i,name);
+      const chance = i===active && odds.find(option=>option.name===name);
+      button.querySelector('span').textContent = menus[i][j][1] + (chance ? ' | '+Math.round(100*chance.probability)+'%' : '');
+      button.title = chance ? game.profiles[i]+' | simulated choice probability' : '';
       button.hidden = name === 'Help proposal' && (week!==7 || !s.pilots);
       button.setAttribute('aria-pressed',String(selected[i]===name));
       button.disabled = mode!=='play' || active!==i || !quote.allowed;
       button.querySelector('small').textContent = quote.allowed ? quote.detail : name==='Recruit' ? 'Interview complete' : 'Unavailable this turn';
     });
-    el(role+'-move').textContent = selected[i] ?? (complete ? latest.moves[i] : active===i ? 'Choosing…' : 'Waiting');
+    el(role+'-move').textContent = selected[i] ?? (complete ? latest.moves[i] : active===i ? (modeled ? game.profiles[i] : 'Choosing…') : 'Waiting');
     el(role+'-bank').textContent = money(s.wallets[i]);
     const meters = i<2 ? [
       ['Prep',s.prep[i],1-Math.exp(-s.prep[i]/12),'Share of the maximum preparation bonus'],
