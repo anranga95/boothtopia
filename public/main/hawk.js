@@ -14,7 +14,7 @@ function requestFor(game, spectator) {
 const cast = (params.get('cast') || '').split(',');
 const custom = cast.length===4 && cast.every((v,i)=>Harper.tracks[i<2?0:1].includes(v));
 const arriving = !scripted && (custom || params.get('start')==='random');
-let mode = arriving && !setup?.every(seat=>seat.bot) ? 'play' : 'spectate', paused = scripted, timer;
+let mode = arriving && !setup?.every(seat=>seat.bot) ? 'play' : 'spectate', paused = scripted || params.get('compare')==='1', timer;
 function createRun(seed, parameters) {
   const game = newGame(seed,parameters);
   if (custom && !scripted) game.profiles = cast.slice();
@@ -222,3 +222,4 @@ el('compare').onclick=()=>{
 };
 el('pair-next').onclick=pairStep;
 render();schedule();
+if (!scripted && mode==='spectate' && params.get('compare')==='1') el('compare').click();
