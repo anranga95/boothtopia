@@ -36,9 +36,9 @@ for (const [i, role] of roles.entries()) {
     button.onclick = () => { if(mode==='play' && order[games.play.turn]===i) takeTurn(name); };
     el(role).append(button);
   }
-  const stats = document.createElement('small');
+  const stats = document.createElement('div');
   stats.id = role+'-stats'; stats.className = 'seat-stats';
-  el(role).before(stats);
+  el(role).after(stats);
 }
 const track = document.querySelector('.track');
 for (let i=0;i<10;i++) track.append(document.createElement('i'));
@@ -57,8 +57,17 @@ function render() {
     });
     el(role+'-move').textContent = selected[i] ?? (complete ? latest.moves[i] : active===i ? 'Choosing…' : 'Waiting');
     el(role+'-bank').textContent = money(s.wallets[i]);
-    const progress = i<2 ? (s.offers[i]===null ? 'Prep '+s.prep[i] : (s.offers[i]?'$175k target':'$150k fallback'))+' | Outings '+s.social[i] : 'Team pilots '+s.pilots+' | Draft '+s.draft;
-    el(role+'-stats').textContent = progress+' | Energy '+s.energy[i]+'/3';
+    const meters = i<2 ? [
+      ['Prep',s.prep[i],1-Math.exp(-s.prep[i]/12),'Share of the maximum preparation bonus'],
+      ['Outings',s.social[i],s.social[i]/10,'Outings across ten weeks']
+    ] : [
+      ['Team pilots',s.pilots,s.pilots,'One completed pilot qualifies the proposal before week 7'],
+      ['Draft',s.draft,s.draft/3,'Three draft marks qualify the project for presentation review']
+    ];
+    meters.push(['Energy',s.energy[i]+'/3',s.energy[i]/3,'Available energy']);
+    el(role+'-stats').innerHTML = meters.map(([label,value,fill,hint]) =>
+      '<div class="stat" title="'+hint+'"><span>'+label+'</span><b>'+value+'</b><i aria-hidden="true"><em style="width:'+Math.min(100,100*fill)+'%"></em></i></div>'
+    ).join('') + (i<2 && s.offers[i]!==null ? '<strong class="offer">'+(s.offers[i]?'$175k target':'$150k fallback')+' role</strong>' : '');
   }
   el('outlook').hidden = !complete;
   if (complete) {
@@ -80,6 +89,7 @@ function render() {
   el('week-impact').hidden = !note;
   el('preview').textContent = note;
   el('settle').textContent = complete?'Quarter complete':mode==='spectate'?(paused?'▶ Resume':'Ⅱ Pause'):'Settle week '+week;
+  el('settle').hidden = mode==='play';
   el('settle').disabled = complete || (mode==='play' && turn<4);
   el('step').hidden = el('back').hidden = el('restart').hidden = mode!=='spectate';
   el('step').disabled = complete; el('back').disabled = cursor===0;
@@ -103,7 +113,9 @@ function schedule() {
 }
 function takeTurn(move) {
   if(mode==='spectate') return seek(Math.min(cursor+1,frames.length-1),paused);
-  advance(games.play,move); render(); schedule();
+  advance(games.play,move);
+  if (games.play.turn===4) advance(games.play);
+  render(); schedule();
 }
 for(const name of Object.keys(games)) el(name).onclick=()=>{mode=name;render();schedule();};
 el('settle').onclick=()=>{if(mode==='play') return takeTurn(); paused=!paused;render();schedule();};
