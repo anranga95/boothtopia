@@ -1,0 +1,108 @@
+// Setup policies are opt-in. The historical replays use Harper's original sampler.
+const SeatPolicy = (() => {
+  const lenses = {
+    Track: 'Follow the usual priorities of this track.',
+    Bayes: 'Update your belief about cooperation after seeing peers’ moves. Favor helping when peers have helped.',
+    Bellman: 'Look ahead to the weeks left. Rest when rebuilding energy buys more productive time later.',
+    Kelly: 'Protect your bankroll. A fair $20 gamble can hurt a small wallet more than a win helps it.',
+    'von Neumann': 'Compare probability-weighted outcomes. Give extra weight to interview salary and eligible grant opportunities.'
+  };
+  const methods = {
+    Exact: 'Compute the average peer help rate from a uniform prior and observed moves. No training required.',
+    ReLU: 'A small neural network trained on simulated peer histories estimates the average help rate.',
+    MCMC: 'Sample plausible help rates with a Metropolis chain. This method samples at play time.',
+    GBC: 'Generative Bayesian Computation. A network trained on simulated histories uses a random quantile to draw a plausible help rate.'
+  };
+  function generator(game, seat) {
+    let state = (game.seed ^ Math.imul(game.state.week * 4 + seat, 0x9e3779b1)) >>> 0;
+    return () => {
+      state = (Math.imul(1664525, state) + 1013904223) >>> 0;
+      return (state + .5) / 4294967296;
+    };
+  }
+  function peerEstimate(game, seat, method) {
+    let yes = 0, no = 0;
+    for (const week of game.history) week.moves.forEach((name, i) => {
+      if (i === seat) return;
+      const type = Harper.menus[i].find(move => move[0] === name)[1];
+      if (type === 'Dove') yes++;
+      else no++;
+    });
+    const mean = (1 + yes) / (2 + yes + no);
+    if (method === 'Exact') return mean;
+    const random = generator(game, seat);
+    if (method === 'MCMC') {
+      const logDensity = x => yes * Math.log(x) + no * Math.log1p(-x);
+      let x = mean, sum = 0;
+      for (let i = 0; i < 128; i++) {
+        const next = random();
+        if (Math.log(random()) < logDensity(next) - logDensity(x)) x = next;
+        if (i >= 32) sum += x;
+      }
+      return sum / 96;
+    }
+    const model = LobbyModels[method.toLowerCase()];
+    const features = [mean, 1 / Math.sqrt(3 + yes + no), method === 'GBC' ? random() : .5];
+    const estimate = model.b.reduce((sum, b, i) => {
+      const activation = features.reduce((a, f, j) => a + f * model.w[j][i], b);
+      return sum + Math.max(0, activation) * model.v[i];
+    }, model.bias);
+    return Math.max(0, Math.min(1, estimate));
+  }
+  // Finite-horizon value of productive blocks under a simplified work/rest decision.
+  function workValue(weeks) {
+    let v = [0, 0, 0, 0];
+    for (let i = 0; i < weeks; i++) {
+      v = v.map((_, e) => Math.max(.9*v[3], (e ? 2 : 1) + .9*v[Math.max(0,e-1)]));
+    }
+    return v;
+  }
+  function odds(game, setup) {
+    const options = Harper.moveOdds(game);
+    if (!options.length || !setup) return options;
+    const seat = Harper.order[game.turn], {lens, method} = setup[seat];
+    const help = peerEstimate(game, seat, method);
+    const s = game.state, energy = s.energy[seat];
+    const future = lens === 'Bellman' ? workValue(10 - s.week) : [];
+    const weighted = options.map(({name, probability}) => {
+      const dove = Harper.menus[seat].some(([n, type]) => n === name && type === 'Dove');
+      // All configured policies allow modest reciprocity; Bayes emphasizes it.
+      let tilt = dove ? (help - .5) * (lens === 'Bayes' ? 4 : .8) : 0;
+      if (lens === 'Bellman' && name === 'Recover')
+        tilt += .9*(future[3] - future[Math.max(0,energy-1)]) - (energy ? 2 : 1);
+      if (lens === 'Kelly') {
+        const bank = s.wallets[seat] + 1; // $1 floor keeps log wealth finite.
+        const cost = {Network:10, Party:25}[name] || 0;
+        tilt += name === 'Gamble' ? 8 * Math.log1p(-((20/bank)**2)) : 4 * Math.log1p(-cost/bank);
+      }
+      if (lens === 'von Neumann') {
+        const ev = Harper.decisionEV(game, seat, name);
+        tilt += (ev.career + ev.project) / 500;
+        // A first pilot makes the base grant lottery available.
+        if (name === 'Run pilot' && !s.pilots && s.week <= 6) tilt += (2500*.1-200)/500;
+      }
+      return {name, probability:probability * Math.exp(tilt)};
+    });
+    const total = weighted.reduce((s,m) => s + m.probability, 0);
+    return weighted.map(m => ({name:m.name, probability:m.probability/total}));
+  }
+  function move(game, setup) {
+    let roll = Harper.decisionDraw(game);
+    const options = odds(game, setup);
+    for (const option of options) {
+      roll -= option.probability;
+      if (roll < 0) return option.name;
+    }
+    return options.at(-1).name;
+  }
+  function read(params) {
+    if (!params.has('controllers')) return null;
+    const list = key => (params.get(key) || '').split(',');
+    return Harper.roles.map((_,i) => ({
+      bot:list('controllers')[i] === 'bot',
+      lens:Object.hasOwn(lenses,list('lenses')[i]) ? list('lenses')[i] : 'Track',
+      method:Object.hasOwn(methods,list('methods')[i]) ? list('methods')[i] : 'Exact'
+    }));
+  }
+  return {lenses, methods, read, odds, move};
+})();

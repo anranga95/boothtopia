@@ -6,10 +6,11 @@ const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const params = new URLSearchParams(location.search);
 const line = params.get('line');
 const scripted = ['recruit','proposal'].includes(line);
+const setup = scripted ? null : SeatPolicy.read(params);
 const cast = (params.get('cast') || '').split(',');
 const custom = cast.length===4 && cast.every((v,i)=>Harper.tracks[i<2?0:1].includes(v));
 const arriving = !scripted && (custom || params.get('start')==='random');
-let mode = arriving ? 'play' : 'spectate', paused = scripted, timer;
+let mode = arriving && !setup?.every(seat=>seat.bot) ? 'play' : 'spectate', paused = scripted, timer;
 function createRun(seed, parameters) {
   const game = newGame(seed,parameters);
   if (custom && !scripted) game.profiles = cast.slice();
@@ -26,7 +27,7 @@ function simulate(seed, branch) {
   const frames = [structuredClone(game)];
   while (game.history.length < 10) {
     const seat = order[game.turn];
-    advance(game,seat === undefined ? undefined : script ? script[game.history.length].moves[seat] : randomMove(game));
+    advance(game,seat === undefined ? undefined : script ? script[game.history.length].moves[seat] : setup ? SeatPolicy.move(game,setup) : randomMove(game));
     frames.push(structuredClone(game));
   }
   return frames;
@@ -73,18 +74,24 @@ function render() {
   const complete = history.length === 10, active = complete ? undefined : order[turn];
   const latest = history.at(-1), week = Math.min(10,s.week);
   const modeled = mode==='spectate' && !game.scripted;
-  const odds = modeled ? Harper.moveOdds(game) : [];
-  el('profile-note').textContent = modeled ? roles.map((role,i)=>Harper.labels[i]+' — '+game.profiles[i]).join(' | ') : game.scripted ? 'This highlight follows a fixed sequence of moves.' : 'Human players choose their own moves.';
+  const odds = (modeled || setup) ? SeatPolicy.odds(game,setup) : [];
+  const botTurn = active !== undefined && setup?.[active].bot;
+  const humanHint = setup && mode==='play' && active!==undefined && !botTurn && setup[active].lens!=='Track';
+  const favorite = humanHint && odds.reduce((a,b)=>a.probability>b.probability?a:b).name;
+  el('chat-state').textContent=params.get('chat')==='on'
+    ? 'Communication enabled in setup. Messaging is coming later.'
+    : 'Communication is off. Seats choose independently.';
+  el('profile-note').textContent = setup ? roles.map((role,i)=>Harper.labels[i]+' — '+game.profiles[i]+' / '+setup[i].lens+' / '+(mode==='spectate'||setup[i].bot?'Bot ('+setup[i].method+')':'Human')).join(' | ') : modeled ? roles.map((role,i)=>Harper.labels[i]+' — '+game.profiles[i]).join(' | ') : game.scripted ? 'This highlight follows a fixed sequence of moves.' : 'Human players choose their own moves.';
   for (const [i,role] of roles.entries()) {
     document.querySelector('.seat.'+role).classList.toggle('active-seat',i===active);
     Array.from(el(role).children).forEach((button,j) => {
       const [name] = menus[i][j], quote = info(game,i,name);
-      const chance = i===active && odds.find(option=>option.name===name);
-      button.querySelector('span').textContent = menus[i][j][1] + (chance ? ' | '+Math.round(100*chance.probability)+'%' : '');
+      const chance = i===active && (modeled || botTurn) && odds.find(option=>option.name===name);
+      button.querySelector('span').textContent = menus[i][j][1] + (favorite===name && active===i ? ' | Lens pick' : '') + (chance ? ' | '+Math.round(100*chance.probability)+'%' : '');
       button.title = chance ? game.profiles[i]+' | simulated choice probability' : '';
       button.hidden = name === 'Help proposal' && (week!==7 || !s.pilots);
       button.setAttribute('aria-pressed',String(selected[i]===name));
-      button.disabled = mode!=='play' || active!==i || !quote.allowed;
+      button.disabled = mode!=='play' || botTurn || active!==i || !quote.allowed;
       button.querySelector('small').textContent = quote.allowed ? quote.detail : name==='Recruit' ? 'Interview complete' : 'Unavailable this turn';
     });
     el(role+'-move').textContent = selected[i] ?? (complete ? latest.moves[i] : active===i ? (game.scripted ? 'Choosing…' : game.profiles[i]) : game.scripted ? 'Waiting' : game.profiles[i]);
@@ -109,7 +116,8 @@ function render() {
   if (turn===4) {
     if (!el('week-stamp').textContent) stampWeek(week);
   } else clearStamp();
-  el('phase').textContent = complete ? 'Quarter complete' : 'Week '+week+' | '+turn+'/4 moves';
+  const actor = active!==undefined && setup ? ' | '+(mode==='spectate'||botTurn?'Bot':'Human')+' · '+setup[active].lens : '';
+  el('phase').textContent = complete ? 'Quarter complete' : 'Week '+week+' | '+turn+'/4 moves'+actor;
   for (const name of Object.keys(games)) el(name).setAttribute('aria-pressed',String(name===mode));
   el('coin').hidden = complete; positionCoin();
   el('week').hidden = complete; el('again').hidden = !complete;
@@ -145,7 +153,11 @@ function positionCoin() {
 new ResizeObserver(positionCoin).observe(document.querySelector('.workspace'));
 function schedule() {
   clearTimeout(timer);
-  if(mode==='play' && games.play.turn===4) timer=setTimeout(()=>takeTurn(),1250);
+  if(mode==='play' && games.play.history.length<10) {
+    if (games.play.turn===4) timer=setTimeout(()=>takeTurn(),1250);
+    else if (setup?.[order[games.play.turn]].bot)
+      timer=setTimeout(()=>takeTurn(SeatPolicy.move(games.play,setup)),1250);
+  }
   if(mode==='spectate' && !paused && cursor<frames.length-1) timer=setTimeout(()=>takeTurn(),games.spectate.turn===4?2600:1850);
 }
 function takeTurn(move) {

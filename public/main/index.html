@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MAIN [WIP] | Dove or Hawk? Cooperate or Collapse? | BoothTopia</title>
-  <link rel="stylesheet" href="hawk.css?v=stat-baselines"><script defer src="game.js?v=track-select"></script><script defer src="hawk.js?v=settled-frame"></script>
+  <link rel="stylesheet" href="hawk.css?v=stat-baselines"><script defer src="game.js?v=track-select"></script><script defer src="lobby-models.js"></script><script defer src="seat-policy.js"></script><script defer src="hawk.js?v=course-setup"></script>
 <link rel="stylesheet" href="../theme.css"><script src="../theme.js"></script></head>
 <body>
   <header><div><a class="brand" href="../"><i>Bt</i> BoothTopia</a><span>MAIN [WIP]</span></div><nav><a href="../#lab-list">All labs ↗</a> <a class="jump" href="#board">Play ↓</a><button class="theme-toggle" type="button" aria-label="Dark mode">☾ Dark</button></nav></header>
@@ -26,6 +26,7 @@
 <p>Each accepted target offer, one returning employer and one accepted external presentation earn 1 RP each. In week 9 each introduction gives the employer a 12-point chance to return, capped at 80%. A pilot and at least three draft marks give the project a 60% chance of presentation acceptance. Citation growth takes longer than this quarter. A faculty h-index of 10 means ten papers have each earned at least ten citations. <a href="https://doi.org/10.1073/PNAS.0507655102">Hirsch on citation impact</a></p>
 <p id="profile-note"></p><p>Spectate deals each seat a fictional role-specific preference profile for the quarter. The active seat shows its move probabilities. Legal moves are weighted by profile, interview timing, exhaustion and whether a student has already offered proposal help. The weights are illustrative. Play passes the laptop counterclockwise. Student 1’s move settles the week automatically. Weekly outcomes use fixed draws indexed by seed, week and event. <a href="../highlights/#project">Replay the week 7 interview and grant decision ↗</a></p></details>
     <details id="outlook" class="rules" hidden><summary>Three years later | citation outlook</summary><p id="citation-result"></p><p>This illustrative author starts with ten papers at 15 citations each. An accepted project has a modeled 50% chance of publication and a new paper draws 0–20 citations uniformly. These assumptions are fictional and separate from the quarter’s RP.</p></details><section class="history"><div><h2>Quarter ledger</h2><button id="reset" disabled>Start over</button></div><p id="empty">Settle the first week to record all four moves.</p><div id="ledger" hidden><table><thead><tr><th>Week</th><th>Student 1</th><th>Student 2</th><th>Prof. Polson</th><th>Dr. Percy S Zhai</th><th>Booth pool</th><th>RP</th><th>Weekly outcomes</th></tr></thead><tbody></tbody></table></div></section>
+    <section class="history" aria-labelledby="chat-title"><h2 id="chat-title">Agent chat</h2><p id="chat-state"></p></section>
   </main>
 </body>
 </html>

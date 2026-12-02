@@ -8,11 +8,18 @@ const notes={
   Associate:'A professor pursuing tenure through writing, teaching and mentoring.'
 };
 const picks=['Core','Industry','Chief','Associate'];
+const controllers = Harper.roles.map(()=>'human');
+const lensPicks = Harper.roles.map(()=>'Track');
+const methodPicks = Harper.roles.map(()=>'Exact');
+let communicate = false;
 let seat=0;
+for (const [id, choices] of [['lens',SeatPolicy.lenses],['method',SeatPolicy.methods]]) {
+  for (const name of Object.keys(choices)) el(id).add(new Option(name,name));
+}
 function avatar(i){return i<2?'<i>S'+(i+1)+'</i>':'<img src="faculty-'+(i-1)+'.jpg" alt="">';}
 function render(){
   el('seat').textContent=Harper.labels[seat];
-  el('track').textContent=picks[seat];
+
   el('note').textContent=notes[picks[seat]];
   el('caption').textContent=picks[seat];
   el('portrait').innerHTML=avatar(seat);
@@ -23,10 +30,38 @@ function render(){
     return b;
   }));
   [...el('tiles').children].forEach((tile,i)=>tile.setAttribute('aria-pressed',String(i===seat)));
-  el('start').href='./?'+new URLSearchParams({cast:picks.join(',')})+'#board';
+  el('controller').value=controllers[seat];
+  el('lens').value=lensPicks[seat];
+  el('method').value=methodPicks[seat];
+  el('bot-field').hidden=controllers[seat]!=='bot';
+  el('lens-note').textContent=SeatPolicy.lenses[lensPicks[seat]] + (controllers[seat]==='human' && lensPicks[seat]!=='Track'?' Your suggested move is marked on the board.':'');
+  el('method-note').textContent=SeatPolicy.methods[methodPicks[seat]];
+  el('comms').setAttribute('aria-pressed',String(communicate));
+  el('comms').textContent='Agent communication · '+(communicate?'On':'Off');
+  el('start').href='./?'+new URLSearchParams({cast:picks.join(','),controllers:controllers.join(','),lenses:lensPicks.join(','),methods:methodPicks.map((m,i)=>controllers[i]==='bot'?m:'Exact').join(','),chat:communicate?'on':'off'})+'#board';
 }
 Harper.labels.forEach((label,i)=>{
   const tile=document.createElement('button');tile.innerHTML=avatar(i)+label;
   tile.onclick=()=>{seat=i;render();};el('tiles').append(tile);
 });
-el('choose').onclick=()=>{el('lobby').hidden=true;el('picker').hidden=false;render();el('tracks').firstChild.focus();};
+for (const [id,settings] of [['controller',controllers],['lens',lensPicks],['method',methodPicks]]) {
+  el(id).onchange=()=>{settings[seat]=el(id).value;render();};
+}
+el('comms').onclick=()=>{communicate=!communicate;render();};
+function pick(values){return values[Math.floor(Math.random()*values.length)];}
+el('random').onclick=()=>{
+  Harper.roles.forEach((_,i)=>{
+    picks[i]=pick(Harper.tracks[i<2?0:1]);
+    lensPicks[i]=pick(Object.keys(SeatPolicy.lenses));
+    methodPicks[i]=pick(Object.keys(SeatPolicy.methods));
+  });
+  render();
+};
+function page(picker){
+  el('lobby').hidden=picker;el('picker').hidden=!picker;
+  document.querySelector('aside').hidden=!picker;
+  render();window.scrollTo(0,0);
+  (picker?el('tiles').children[seat]:el('choose')).focus({preventScroll:true});
+}
+el('choose').onclick=()=>page(true);
+el('rules-back').onclick=()=>page(false);
