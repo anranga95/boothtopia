@@ -158,9 +158,18 @@ const Harper = (() => {
     const total = weights.reduce((sum,w)=>sum+w,0);
     return options.map(([name],i)=>({name,probability:weights[i]/total}));
   }
+  function decisionDraw(game) {
+    return draw(game.seed,game.state.week,10+order[game.turn]);
+  }
+  function decisionEV(game,seat,move) {
+    return {
+      career: move==='Recruit' && game.state.week===interviewWeek[seat] ? game.parameters.careerLift*salaryGap : 0,
+      project: move==='Help proposal' && !game.selected.includes(move) ? game.parameters.grantLift*award : 0
+    };
+  }
   function randomMove(game,policy='personality') {
     const options = moveOdds(game,policy);
-    let roll = draw(game.seed,game.state.week,10+order[game.turn]);
+    let roll = decisionDraw(game);
     for (const option of options) {
       roll -= option.probability;
       if (roll<0) return option.name;
@@ -190,6 +199,6 @@ const Harper = (() => {
     const papers = Array(10).fill(15).concat(cites).sort((a,b)=>b-a);
     return {published,cites,h:papers.filter((count,i)=>count>=i+1).length};
   }
-  return {roles,labels,order,menus,tracks,assignProfiles,newGame,info,advance,moveOdds,randomMove,fork,defaults,award,salaryGap,citationOutlook};
+  return {roles,labels,order,menus,tracks,assignProfiles,newGame,info,advance,moveOdds,decisionDraw,decisionEV,randomMove,fork,defaults,award,salaryGap,citationOutlook};
 })();
 if (typeof module !== 'undefined') module.exports = Harper;

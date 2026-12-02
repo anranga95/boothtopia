@@ -1,0 +1,30 @@
+# Local Harper agents
+
+From the repository root, use Python 3.8+ and Node 18+. The runner uses both standard libraries and runs offline.
+
+~~~sh
+python3 research/agents/verify.py
+python3 research/agents/simulate.py --seed 64 --trace /tmp/harper-64.jsonl
+python3 research/agents/simulate.py --runs 256 --week7 --cast Core,Industry,Chief,Associate --policy profile
+python3 research/agents/simulate.py --runs 256 --week7 --cast Core,Industry,Chief,Associate --policy incentive
+~~~
+
+The second command creates a new file. Its JSON record contains the seed, ordered lineup, policy settings, public observation, probability and sampled move for each decision, and a ten-week settlement ledger. Draws and settlement trials belong to the experimenter's trace. Only a seat's observation and prior public moves/events go into its decision function. Share a run by recording the Git revision along with the command.
+
+## Experiments
+
+The default deals two students and two faculty and gives each seat its own Python agent. The Node referee invokes the same move legality, quarter settlement and event draws as the web board. One long-lived referee handles a batch. An agent chooses among the legal activities each turn; no engine is duplicated in Python.
+
+- **uniform** samples legal moves equally.
+- **profile** reproduces the browser policy at strength 1. Strength 0 retains the context effects (e.g. recruiting before an interview) with neutral track preferences. In between, probabilities are proportional to context weight times track weight raised to the chosen strength.
+- **incentive** adds a student preference for the incremental first-year salary EV of interview preparation and the incremental restricted funding EV of grant help. Only those two directly priced deadline effects enter this first version. Per $500 of expected value, the illustrative (career, project) log-weight coefficients are Core (1, .25), Industry (.75, .5), and Dreamer (.5, 1). Faculty continue using the profile policy. Coefficients require calibration; this policy is a sensitivity experiment.
+
+For comparisons, reuse the same seed range and cast. The referee indexes decision and outcome draws by week, seat and event. The optional week-7 opening replays the canonical highlight until Student 1's decision and hands the remaining game to the agents. Trace weeks 1–6 are scripted under this option. Vary the probability improvements with --career-lift and --grant-lift (fractions, e.g. .02 and .20).
+
+**First matched result.** The two 256-run commands above yielded 156 vs. 204 Week 7 recruiting choices, 9 vs. 6 proposal helpers and 26 vs. 26 awarded grants. These are local simulated decisions under the stated utility assumptions.
+
+## Next agent
+
+Plug a new object into the agents mapping for one seat. Its decide(observation, public_history) returns a distribution over exactly the legal move names. A single chosen move can be encoded with probability one. The sampler validates the response and the referee checks legality again. The built-in seed reproduces local policies; replay a hosted model using its logged responses.
+
+A first GovSim-inspired language experiment could let a professor issue a public, nonbinding message before the Week 7 decision. Hold seat profiles, payoff terms, public history and outcome draws fixed; compare a message condition with a silent control. Log the message and subsequent action separately. This requires adding an explicit message channel. The current runner handles actions and observation of moves. A future hosted adapter should receive its key through OPENROUTER_API_KEY in the local environment and log model ID, prompt version and usage separately from observations.
