@@ -3,14 +3,7 @@ const BoothSound = (() => {
   const music=document.getElementById('setup-music');
   const tap=new Audio('audio/piece.wav');
   const till=new Audio('audio/register.wav');
-  let muted=false;
-  // Carry an explicit setup mute through this launch. Fresh visits start with sound on.
-  if(!music) {
-    try {
-      muted=sessionStorage.getItem('booth-launch-muted')==='yes';
-      sessionStorage.removeItem('booth-launch-muted');
-    } catch {}
-  }
+  let muted=Boolean(music);
   function musicStart() {
     if (music && !muted && !document.hidden && music.paused) music.play().catch(()=>{});
   }
@@ -30,10 +23,7 @@ const BoothSound = (() => {
     document.addEventListener('visibilitychange',()=>document.hidden?music.pause():musicStart());
     window.addEventListener('pagehide',()=>music.pause());
     window.addEventListener('pageshow',musicStart);
-    document.getElementById('start').addEventListener('click',()=>{
-      music.pause();
-      try { sessionStorage.setItem('booth-launch-muted',muted?'yes':'no'); } catch {}
-    });
+    document.getElementById('start').addEventListener('click',()=>music.pause());
   }
   sync();
   function play(clip){
