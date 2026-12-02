@@ -35,7 +35,25 @@ const openingSeed = scripted ? 64 : newSeed();
 let frames = simulate(openingSeed,scripted ? line : null);
 let cursor = scripted ? 33 : 0;
 const games = {spectate:frames[cursor], play:createRun(openingSeed)};
+function stampWeek(week) {
+  const stamp = el('week-stamp');
+  stamp.textContent = 'WEEK '+week+' SETTLED';
+  stamp.getAnimations().forEach(animation=>animation.cancel());
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  stamp.animate([
+    {opacity:0, scale:still?'1':'1.35'},
+    {opacity:1, scale:'1', offset:.16},
+    {opacity:1, scale:'1', offset:.76},
+    {opacity:0, scale:'1'}
+  ], {duration:1250,easing:'ease-out'});
+}
+function clearStamp() {
+  el('week-stamp').getAnimations().forEach(animation=>animation.cancel());
+  el('week-stamp').textContent='';
+}
 function seek(frame, pause) {
+  if (frame===cursor+1 && frames[frame].history.length>games.spectate.history.length) stampWeek(frames[frame].history.length);
+  else if (frame<=cursor) clearStamp();
   cursor = frame; paused = pause; games.spectate = frames[cursor]; render(); schedule();
 }
 for (const [i, role] of roles.entries()) {
@@ -131,14 +149,14 @@ function schedule() {
 function takeTurn(move) {
   if(mode==='spectate') return seek(Math.min(cursor+1,frames.length-1),paused);
   advance(games.play,move);
-  if (games.play.turn===4) advance(games.play);
+  if (games.play.turn===4) { advance(games.play); stampWeek(games.play.history.length); }
   render(); schedule();
 }
-for(const name of Object.keys(games)) el(name).onclick=()=>{mode=name;render();schedule();};
+for(const name of Object.keys(games)) el(name).onclick=()=>{clearStamp();mode=name;render();schedule();};
 el('settle').onclick=()=>{if(mode==='play') return takeTurn(); paused=!paused;render();schedule();};
 el('back').onclick=()=>seek(Math.max(0,cursor-1),true);
 el('restart').onclick=()=>seek(0,true);
 el('new-run').onclick=()=>{frames=simulate(newSeed());seek(0,false);};
 el('step').onclick=()=>seek(Math.min(cursor+1,frames.length-1),true);
-el('reset').onclick=()=>{games.play=createRun(newSeed());render();schedule();};
+el('reset').onclick=()=>{clearStamp();games.play=createRun(newSeed());render();schedule();};
 render();schedule();
