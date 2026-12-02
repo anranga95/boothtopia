@@ -20,3 +20,8 @@
 #picker .goal-utility p{margin:4px 0}
 .choices input:disabled{cursor:not-allowed}
 .choices input:disabled+span{opacity:.6;border-style:dashed}
+
+.odds-demo{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.odds-demo th,.odds-demo td{text-align:right;padding:3px 6px;border-bottom:1px solid #715065}
+.odds-demo tr>:first-child{text-align:left}
+.goal-utility summary{cursor:pointer;font-weight:650}

@@ -43,13 +43,43 @@ function lensDescription(name){
   return line;
 }
 function avatar(i){return i<2?'<i>S'+(i+1)+'</i>':'<img src="faculty-'+(i-1)+'.jpg" alt="">';}
+// Hold the opening fixed so changing setup compares policies on the same information.
+const demo=Harper.newGame(64);
+for(let week=1;week<=6;week++){
+  const moves=['Study','Study',week===2?'Run pilot':'Teach','Mentor'];
+  for(const i of Harper.order) Harper.advance(demo,moves[i]);
+  Harper.advance(demo);
+}
+function showOdds(){
+  const position=structuredClone(demo);
+  position.profiles=picks.slice();
+  while(Harper.order[position.turn]!==seat) Harper.advance(position,Harper.order[position.turn]<2?'Study':'Teach');
+  const setup=picks.map((_,i)=>({method:methodPicks[i],lenses:[]}));
+  const base=SeatPolicy.odds(position,setup);
+  setup[seat].lenses=lensPicks[seat];
+  const selected=SeatPolicy.odds(position,setup);
+  const belief=SeatPolicy.peerEstimate(position,seat,methodPicks[seat]);
+  el('demo-belief').textContent=methodPicks[seat]+' estimates that peers help on '+Math.round(100*belief)+'% of moves. A pilot has qualified the project for a grant.';
+  el('demo-odds').replaceChildren(...base.map((move,i)=>{
+    const row=document.createElement('tr');
+    for(const value of [move.name,move.probability,selected[i].probability]){
+      const cell=row.insertCell(); cell.textContent=typeof value==='number'?(100*value).toFixed(1)+'%':value;
+    }
+    return row;
+  }));
+}
 function render(){
   el('seat').textContent=Harper.labels[seat];
 
   el('note').textContent=notes[picks[seat]];
-  el('utility-title').textContent=picks[seat]+' · Base move utility';
-  const weights=Object.entries(Harper.profiles[picks[seat]]);
-  el('goal-weights').textContent=weights.map(([move,w])=>move+' '+w).concat('All other moves 1').join(' | ');
+  const track=picks[seat], student=seat<2;
+  const credit=Harper.facultyCredit[track];
+  el('utility-title').textContent=student?'Student payoff · dollars above fallback':'Faculty payoff · career points';
+  el('goal-formula').textContent=student?'Payoff = wallet change + $25,000 if you land the target offer':
+    'Payoff = '+credit.research+' × accepted presentation + '+credit.placement+' × your mentee’s target placement';
+  el('goal-example').textContent=student?'All three tracks face the same offer economics. Spend $10 networking and land the target offer: your quarter payoff is $24,990 above the fallback. Tracks differ in how they pursue it.':
+    'Each outcome counts once. These illustrative points reward research and mentoring. Pilot costs come from the project budget; personal cash is tracked separately.';
+  el('goal-weights').textContent='Starting weights for '+track+' · '+Object.entries(Harper.profiles[track]).map(([name,w])=>name+' '+w).join(' | ')+' | Other legal moves 1';
   el('caption').textContent=picks[seat];
   el('portrait').innerHTML=avatar(seat);
   el('tracks').replaceChildren(...Harper.tracks[seat<2?0:1].map(name=>{
@@ -65,6 +95,7 @@ function render(){
   el('bot-settings').hidden=controllers[seat]!=='bot';
   el('lens-note').replaceChildren(...lensPicks[seat].map(lensDescription));
   if(!lensPicks[seat].length) el('lens-note').textContent=SeatPolicy.lenses.Track;
+  if(controllers[seat]==='bot') showOdds();
   el('method-note').textContent=SeatPolicy.methods[methodPicks[seat]];
   el('comms').setAttribute('aria-pressed',String(communicate));
   el('comms').textContent='Agent chat (beta) · '+(communicate?'On':'Off');

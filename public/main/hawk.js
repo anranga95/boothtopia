@@ -220,7 +220,13 @@ function render() {
   el('reset').hidden = mode==='spectate'; el('reset').disabled = !history.length && !turn;
   el('empty').hidden = Boolean(history.length); el('ledger').hidden = !history.length;
   document.querySelector('tbody').innerHTML = history.slice().reverse().map(e =>
-    '<tr><td>'+e.week+'</td>'+e.moves.map(m=>'<td>'+m+'</td>').join('')+'<td>'+money(e.state.cash+e.state.restricted)+'</td><td>'+e.state.rp+'</td><td>'+(e.events.join(' | ')||'—')+'</td></tr>'
+    '<tr><td>'+e.week+'</td>'+e.moves.map((m,i)=>{
+      const previous=e.week>1?history[e.week-2].state:null;
+      const total=Harper.payoff(e.state,i,game.profiles[i]);
+      const delta=total-(previous?Harper.payoff(previous,i,game.profiles[i]):0);
+      const format=value=>i<2?money(value):value+' pts';
+      return '<td>'+m+'<br><small>'+format(delta)+' this week | '+format(total)+' to date</small></td>';
+    }).join('')+'<td>'+money(e.state.cash+e.state.restricted)+'</td><td>'+e.state.rp+'</td><td>'+(e.events.join(' | ')||'—')+'</td></tr>'
   ).join('');
 }
 function positionCoin() {

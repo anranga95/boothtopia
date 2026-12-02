@@ -135,6 +135,13 @@ const Harper = (() => {
     Chief: {'Write paper':5, 'Run pilot':4, 'Guest lecture':2},
     Associate: {Teach:4, Mentor:4, 'Write paper':3}
   };
+  // Faculty career points are classroom scoring assumptions. Both milestones are binary.
+  const facultyCredit = {Chief:{research:2, placement:1}, Associate:{research:1, placement:2}};
+  function payoff(state,seat,track) {
+    if (seat < 2) return state.wallets[seat]-100 + salaryGap*Number(state.offers[seat]===true);
+    const credit=facultyCredit[track];
+    return credit.research*Number(state.presented) + credit.placement*Number(state.offers[seat-2]===true);
+  }
   function assignProfiles(seed) {
     return roles.map((_,i)=>{
       const pool = tracks[i<2?0:1];
@@ -199,6 +206,6 @@ const Harper = (() => {
     const papers = Array(10).fill(15).concat(cites).sort((a,b)=>b-a);
     return {published,cites,h:papers.filter((count,i)=>count>=i+1).length};
   }
-  return {roles,labels,order,menus,tracks,profiles,assignProfiles,newGame,info,advance,moveOdds,decisionDraw,decisionEV,randomMove,fork,defaults,award,salaryGap,citationOutlook};
+  return {roles,labels,order,menus,tracks,profiles,facultyCredit,payoff,assignProfiles,newGame,info,advance,moveOdds,decisionDraw,decisionEV,randomMove,fork,defaults,award,salaryGap,citationOutlook};
 })();
 if (typeof module !== 'undefined') module.exports = Harper;

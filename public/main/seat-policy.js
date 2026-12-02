@@ -2,10 +2,10 @@
 const SeatPolicy = (() => {
   const lenses = {
     Track: 'Follow the usual priorities of this track.',
-    Bayes: 'Update your belief about cooperation after seeing peers’ moves. Favor helping when peers have helped.',
-    Bellman: 'Look ahead to the weeks left. Rest when rebuilding energy buys more productive time later.',
-    Kelly: 'Protect your bankroll. A fair $20 gamble can hurt a small wallet more than a win helps it.',
-    'von Neumann': 'Compare probability-weighted outcomes. Give extra weight to interview salary and eligible grant opportunities.',
+    Bayes: 'Give peer history more influence. At a 75% estimated help rate, a Dove move gets 2.72× its starting weight instead of the usual 1.22×. Below 50%, the same rule discourages helping.',
+    Bellman: 'Adjust Recover by comparing a work block now with restored energy over the remaining weeks. A simplified work/rest Bellman recursion discounts next week by 0.90.',
+    Kelly: 'Use log wealth to downweight spending and a fair $20 gamble. The same wager weighs more heavily against a $40 wallet than a $100 wallet.',
+    'von Neumann': 'Weight selected expected-dollar gains: each $500 of modeled gain multiplies a move’s weight by about 2.72. Interview-week recruiting values the salary premium; proposal help values the grant. An early first pilot weighs eligibility against its $200 cost.',
     Ramanujan: 'Experimental BoothTopia rule. If the other student or professor made the same move two weeks running, give that move 1.5 times its usual weight.'
   };
   const methods = {

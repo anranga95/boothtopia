@@ -14,6 +14,9 @@ for (let seed=1;seed<=1024;seed++) {
     const end=line.at(-1).state;
     assert.equal(end.rp,end.offers.filter(Boolean).length+end.presented+end.returning);
     assert.deepEqual(end.wallets,[100,90,100,100]);
+    assert.equal(H.payoff(end,1,'Industry'),-10+(end.offers[1]?25000:0));
+    assert.equal(H.payoff(end,2,'Chief'),2*end.presented+Number(end.offers[0]));
+    assert.equal(H.payoff(end,3,'Associate'),Number(end.presented)+2*end.offers[1]);
     assert.equal(end.restricted,end.application.result==='Awarded'?2500:0);
   }
 }
