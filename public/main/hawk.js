@@ -29,7 +29,7 @@ for (const [i, role] of roles.entries()) {
     const button = document.createElement('button');
     button.className = 'move ' + type.toLowerCase();
     const rate = poolRate(menus[i][index]);
-    const percent = (rate < 0 ? '−' : rate > 0 ? '+' : '') + Math.abs(rate) + '%';
+    const percent = menus[i][index][2] ? '+' + money(menus[i][index][2]) : (rate < 0 ? '−' : rate > 0 ? '+' : '') + Math.abs(rate) + '%';
     button.innerHTML = '<b>' + name + '</b><span>' + type + '<i class="rate"> | ' + percent + '</i></span><small></small>';
     button.onclick = () => {
       if (mode === 'play' && turnOrder[games.play.turn] === i) takeTurn(index);
