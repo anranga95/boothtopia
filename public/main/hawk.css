@@ -39,7 +39,7 @@ main{width:min(1200px,92%);margin:20px auto 40px}.intro{margin-bottom:16px}h1,h2
 
 .workspace{position:relative}#coin{transform:none;z-index:3}.seat-head{padding-right:40px;min-height:38px}
 .toolbar{padding:10px 14px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
-.fund,.controls{display:grid;gap:2px}.fund small{font-weight:650;color:var(--muted)}.fund strong{font-size:clamp(30px,3.2vw,50px);letter-spacing:-.045em;line-height:1.04;color:var(--wine);font-variant-numeric:tabular-nums}
+.fund,.controls{display:grid;gap:2px}.toolbar .fund{align-self:flex-start}.fund small{font-weight:650;color:var(--muted)}.fund strong{font-size:clamp(30px,3.2vw,50px);letter-spacing:-.045em;line-height:1.04;color:var(--wine);font-variant-numeric:tabular-nums}
 .controls{justify-items:end;margin-left:auto}.controls #phase{font-size:11px}.move span{white-space:nowrap;font-variant-numeric:tabular-nums}
 @media(max-width:950px){.seat .move{flex-wrap:wrap}}
 .seat .move{display:grid;grid-template-columns:1fr auto;gap:0 4px}.seat .move small{grid-column:1/-1;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.reputation strong,.toolbar .reputation span{color:var(--dove)}.campus .preview #sponsor{min-height:0;font-weight:650;color:var(--dove);margin-bottom:5px}
