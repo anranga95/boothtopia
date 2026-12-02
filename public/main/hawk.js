@@ -52,8 +52,6 @@ function clearStamp() {
   el('week-stamp').textContent='';
 }
 function seek(frame, pause) {
-  if (frame===cursor+1 && frames[frame].history.length>games.spectate.history.length) stampWeek(frames[frame].history.length);
-  else if (frame<=cursor) clearStamp();
   cursor = frame; paused = pause; games.spectate = frames[cursor]; render(); schedule();
 }
 for (const [i, role] of roles.entries()) {
@@ -108,6 +106,9 @@ function render() {
     const {published,cites,h} = Harper.citationOutlook(game);
     el('citation-result').textContent = (published?'The project became a paper and earned '+cites+' citations.':'The project did not produce a published paper in this draw.')+' The fictional author’s h-index went from 10 to '+h+'.';
   }
+  if (turn===4) {
+    if (!el('week-stamp').textContent) stampWeek(week);
+  } else clearStamp();
   el('phase').textContent = complete ? 'Quarter complete' : 'Week '+week+' | '+turn+'/4 moves';
   for (const name of Object.keys(games)) el(name).setAttribute('aria-pressed',String(name===mode));
   el('coin').hidden = complete; positionCoin();
@@ -144,12 +145,12 @@ function positionCoin() {
 new ResizeObserver(positionCoin).observe(document.querySelector('.workspace'));
 function schedule() {
   clearTimeout(timer);
+  if(mode==='play' && games.play.turn===4) timer=setTimeout(()=>takeTurn(),1250);
   if(mode==='spectate' && !paused && cursor<frames.length-1) timer=setTimeout(()=>takeTurn(),games.spectate.turn===4?2600:1850);
 }
 function takeTurn(move) {
   if(mode==='spectate') return seek(Math.min(cursor+1,frames.length-1),paused);
   advance(games.play,move);
-  if (games.play.turn===4) { advance(games.play); stampWeek(games.play.history.length); }
   render(); schedule();
 }
 for(const name of Object.keys(games)) el(name).onclick=()=>{clearStamp();mode=name;render();schedule();};
