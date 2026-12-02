@@ -1,140 +1,115 @@
 'use strict';
-const money = cents => (cents / 100).toLocaleString('en-US', {
-  style: 'currency', currency: 'USD', minimumFractionDigits: cents % 100 === 0 ? 0 : 2
-});
+const {roles,menus,order,newGame,advance,randomMove,info} = Harper;
+const money = n => n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
 const el = id => document.getElementById(id);
-const games = {spectate: newQuarter(), play: newQuarter()};
-let mode = 'spectate';
-let paused = false;
-let timer;
-function simulateQuarter() {
-  const game = newQuarter(), frames = [structuredClone(game)];
-  while (game.history.length < totalWeeks) {
-    const seat = turnOrder[game.turn];
-    advance(game, seat === undefined ? undefined : randomMove(seat));
+const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
+const params = new URLSearchParams(location.search);
+const line = params.get('line');
+const scripted = ['recruit','proposal'].includes(line);
+let mode = 'spectate', paused = scripted, timer;
+function lift(key, base, maximum) {
+  const raw = params.get(key), value = Number(raw);
+  return raw !== null && raw !== '' && Number.isInteger(value) && value >= 0 && value <= maximum ? value / 100 : base;
+}
+function simulate(seed, branch) {
+  const game = newGame(seed, branch ? {careerLift:lift('career',.02,10),grantLift:lift('grant',.20,50)} : Harper.defaults);
+  const script = branch ? Harper.fork(seed,branch==='proposal'?'Help proposal':'Recruit',game.parameters) : null;
+  const frames = [structuredClone(game)];
+  while (game.history.length < 10) {
+    const seat = order[game.turn];
+    advance(game,seat === undefined ? undefined : script ? script[game.history.length].moves[seat] : randomMove(game));
     frames.push(structuredClone(game));
   }
   return frames;
 }
-let frames = simulateQuarter(), cursor = 0;
+let frames = simulate(scripted ? 64 : newSeed(),scripted ? line : null);
+let cursor = scripted ? 33 : 0;
+const games = {spectate:frames[cursor], play:newGame(newSeed())};
 function seek(frame, pause) {
-  cursor = frame;
-  paused = pause;
-  games.spectate = frames[cursor];
-  render();
-  schedule();
+  cursor = frame; paused = pause; games.spectate = frames[cursor]; render(); schedule();
 }
 for (const [i, role] of roles.entries()) {
-  menus[i].forEach(([name, type], index) => {
+  for (const [name,type] of menus[i]) {
     const button = document.createElement('button');
     button.className = 'move ' + type.toLowerCase();
-    const rate = poolRate(menus[i][index]);
-    const percent = menus[i][index][2] ? '+' + money(menus[i][index][2]) : (rate < 0 ? '−' : rate > 0 ? '+' : '') + Math.abs(rate) + '%';
-    button.innerHTML = '<b>' + name + '</b><span>' + type + '<i class="rate"> | ' + percent + '</i></span><small></small>';
-    button.onclick = () => {
-      if (mode === 'play' && turnOrder[games.play.turn] === i) takeTurn(index);
-    };
+    button.innerHTML = '<b>'+name+'</b><span>'+type+'</span><small></small>';
+    button.onclick = () => { if(mode==='play' && order[games.play.turn]===i) takeTurn(name); };
     el(role).append(button);
-  });
-}
-
-function render() {
-  const {history, selected, turn} = games[mode];
-  const active = turnOrder[turn];
-  const complete = history.length === totalWeeks;
-  const latest = history.at(-1);
-  const opening = latest?.closing ?? openingCents;
-  const choices = menus.map((menu,i) => menu[selected[i]]);
-  const result = complete ? latest : settlement(opening, choices.map(choice => choice ?? ['', 'Pending']), latest);
-  for (const [i, role] of roles.entries()) {
-    document.querySelector('.seat.' + role).classList.toggle('active-seat', i === active && !complete);
-    Array.from(el(role).children).forEach((button, j) => {
-      button.setAttribute('aria-pressed', String(selected[i] === j));
-      button.disabled = mode !== 'play' || active !== i || complete;
-      const alternative = result.choices.slice();
-      alternative[i] = ['', 'Pending'];
-      const base = complete ? result.opening : opening;
-      const without = settlement(base, alternative).closing;
-      alternative[i] = menus[i][j];
-      const delta = settlement(base, alternative).closing - without;
-      const points = reputationGain(alternative[i]);
-      button.querySelector('small').textContent = (delta < 0 ? '−' : delta > 0 ? '+' : '') + money(Math.abs(delta)) + ' | ' + (points ? '+' : '') + points + ' RP';
-
-    });
-    el(role + '-move').textContent = choices[i]?.[0] ?? (i === active ? 'Choosing…' : 'Waiting');
-    el(role + '-bank').textContent = money(history.reduce((sum, entry) => sum + entry.withdrawals[i], 0));
   }
-  const weekNumber = Math.min(history.length + 1, totalWeeks);
-  el('phase').textContent = complete ? 'Quarter complete' : 'Week ' + weekNumber + ' | ' + turn + '/4 moves';
-  for (const name of Object.keys(games)) el(name).setAttribute('aria-pressed', String(name === mode));
-  el('coin').hidden = complete;
-  positionCoin();
-  el('week').textContent = complete ? '10 weeks settled' : 'Week ' + weekNumber + ' of ' + totalWeeks;
-  Array.from(track.children).forEach((mark, i) => {
-    mark.className = i < history.length ? 'settled' : i === history.length ? 'current' : '';
-  });
-  el('pool').textContent = money(opening);
-  el('rp').textContent = latest?.rp ?? 0;
-  el('week-impact').hidden = !turn || complete;
-  const cashChange = result.closing - opening;
-  const rpChange = result.rp - (latest?.rp ?? 0);
-  el('preview').textContent = (cashChange < 0 ? '−' : cashChange > 0 ? '+' : '') +
-    money(Math.abs(cashChange)) + ' funding | ' + (rpChange ? '+' : '') + rpChange + ' RP';
-  el('settle').textContent = complete ? 'Quarter complete' : mode === 'spectate' ? (paused ? '▶ Resume' : 'Ⅱ Pause') : 'Settle week ' + weekNumber;
-  el('settle').disabled = complete || (mode === 'play' && turn < 4);
-  el('step').hidden = mode !== 'spectate';
-  el('step').disabled = complete;
-  el('back').hidden = el('restart').hidden = mode !== 'spectate';
-  el('back').disabled = cursor === 0;
-  el('new-run').hidden = mode !== 'spectate' || !complete;
-  el('reset').hidden = mode === 'spectate';
-  el('reset').disabled = !history.length && !turn;
-  el('empty').hidden = Boolean(history.length);
-  el('ledger').hidden = !history.length;
-  document.querySelector('tbody').innerHTML = history.map((entry, i) =>
-    '<tr><td>' + (i + 1) + '</td>' + entry.choices.map(([name, type]) =>
-      '<td>' + name + ' <small>' + type + '</small></td>').join('') + '<td>' + money(entry.closing) + '</td><td>' + entry.rp + '</td><td>' + (entry.grant ? money(entry.grant) + ' paid' : entry.grantPending ? 'Threshold reached' : '—') + '</td></tr>'
-  ).reverse().join('');
+  const stats = document.createElement('small');
+  stats.id = role+'-stats'; stats.className = 'seat-stats';
+  el(role).before(stats);
 }
-
 const track = document.querySelector('.track');
-for (let i = 0; i < totalWeeks; i++) track.append(document.createElement('i'));
-
+for (let i=0;i<10;i++) track.append(document.createElement('i'));
+function render() {
+  const game = games[mode], {history,selected,turn,state:s} = game;
+  const complete = history.length === 10, active = complete ? undefined : order[turn];
+  const latest = history.at(-1), week = Math.min(10,s.week);
+  for (const [i,role] of roles.entries()) {
+    document.querySelector('.seat.'+role).classList.toggle('active-seat',i===active);
+    Array.from(el(role).children).forEach((button,j) => {
+      const [name] = menus[i][j], quote = info(game,i,name);
+      button.hidden = name === 'Help proposal' && (week!==7 || !s.pilots);
+      button.setAttribute('aria-pressed',String(selected[i]===name));
+      button.disabled = mode!=='play' || active!==i || !quote.allowed;
+      button.querySelector('small').textContent = quote.allowed ? quote.detail : name==='Recruit' ? 'Interview complete' : 'Unavailable this turn';
+    });
+    el(role+'-move').textContent = selected[i] ?? (complete ? latest.moves[i] : active===i ? 'Choosing…' : 'Waiting');
+    el(role+'-bank').textContent = money(s.wallets[i]);
+    const progress = i<2 ? (s.offers[i]===null ? 'Prep '+s.prep[i] : (s.offers[i]?'$175k target':'$150k fallback'))+' | Outings '+s.social[i] : 'Team pilots '+s.pilots+' | Draft '+s.draft;
+    el(role+'-stats').textContent = progress+' | Energy '+s.energy[i]+'/3';
+  }
+  el('outlook').hidden = !complete;
+  if (complete) {
+    const {published,cites,h} = Harper.citationOutlook(game);
+    el('citation-result').textContent = (published?'The project became a paper and earned '+cites+' citations.':'The project did not produce a published paper in this draw.')+' The fictional author’s h-index went from 10 to '+h+'.';
+  }
+  el('phase').textContent = complete ? 'Quarter complete' : 'Week '+week+' | '+turn+'/4 moves';
+  for (const name of Object.keys(games)) el(name).setAttribute('aria-pressed',String(name===mode));
+  el('coin').hidden = complete; positionCoin();
+  el('week').textContent = (complete?'10 weeks settled':'Week '+week+' of 10')+' | Seed '+game.seed;
+  Array.from(track.children).forEach((mark,i) => mark.className=i<history.length?'settled':i===history.length?'current':'');
+  el('pool').textContent = money(s.cash+s.restricted);
+  el('restricted').textContent = s.restricted ? money(s.restricted)+' restricted' : '';
+  el('rp').textContent = s.rp;
+  let note = latest?.events.join(' | ') ?? '';
+  if (!complete && week===7) note = s.pilots ? 'Student 1 interviews this week. A student can help the pilot proposal before Friday.' : 'Student 1 interviews this week. The team missed the pilot deadline.';
+  else if (!complete && week===8 && s.application) note = 'Sponsor decision due this week | '+Math.round(100*s.application.odds)+'% award chance';
+  else if (complete) note = 'Quarter closed | '+s.offers.filter(Boolean).length+' target placements | '+(s.presented?'Presentation accepted':'No accepted presentation')+' | '+(s.returning?'Employer returning':'No returning employer');
+  el('week-impact').hidden = !note;
+  el('preview').textContent = note;
+  el('settle').textContent = complete?'Quarter complete':mode==='spectate'?(paused?'▶ Resume':'Ⅱ Pause'):'Settle week '+week;
+  el('settle').disabled = complete || (mode==='play' && turn<4);
+  el('step').hidden = el('back').hidden = el('restart').hidden = mode!=='spectate';
+  el('step').disabled = complete; el('back').disabled = cursor===0;
+  el('new-run').hidden = mode!=='spectate' || !complete;
+  el('reset').hidden = mode==='spectate'; el('reset').disabled = !history.length && !turn;
+  el('empty').hidden = Boolean(history.length); el('ledger').hidden = !history.length;
+  document.querySelector('tbody').innerHTML = history.slice().reverse().map(e =>
+    '<tr><td>'+e.week+'</td>'+e.moves.map(m=>'<td>'+m+'</td>').join('')+'<td>'+money(e.state.cash+e.state.restricted)+'</td><td>'+e.state.rp+'</td><td>'+(e.events.join(' | ')||'—')+'</td></tr>'
+  ).join('');
+}
 function positionCoin() {
-  const active = turnOrder[Math.min(games[mode].turn, turnOrder.length - 1)];
-  const card = document.querySelector('.seat.' + roles[active]);
-  const coin = el('coin');
-  coin.style.left = (card.offsetLeft + card.offsetWidth - 10 - coin.offsetWidth) + 'px';
-  coin.style.top = (card.offsetTop + 8) + 'px';
+  const game=games[mode], role=roles[order[Math.min(game.turn,3)]];
+  const card=document.querySelector('.seat.'+role), coin=el('coin');
+  coin.style.left=(card.offsetLeft+card.offsetWidth-10-coin.offsetWidth)+'px';
+  coin.style.top=(card.offsetTop+8)+'px';
 }
 new ResizeObserver(positionCoin).observe(document.querySelector('.workspace'));
-
 function schedule() {
   clearTimeout(timer);
-  if (mode === 'spectate' && !paused && games.spectate.history.length < totalWeeks) {
-    timer = setTimeout(() => takeTurn(), games.spectate.turn === 4 ? 2600 : 1850);
-  }
+  if(mode==='spectate' && !paused && cursor<frames.length-1) timer=setTimeout(()=>takeTurn(),games.spectate.turn===4?2600:1850);
 }
 function takeTurn(move) {
-  const game = games[mode];
-  if (mode === 'spectate') return seek(Math.min(cursor+1, frames.length-1), paused);
-  advance(game, move);
-  render();
-  schedule();
+  if(mode==='spectate') return seek(Math.min(cursor+1,frames.length-1),paused);
+  advance(games.play,move); render(); schedule();
 }
-for (const name of Object.keys(games)) {
-  el(name).onclick = () => {mode = name; render(); schedule();};
-}
-el('settle').onclick = () => {
-  if (mode === 'play') return takeTurn();
-  paused = !paused;
-  render();
-  schedule();
-};
-el('back').onclick = () => seek(Math.max(0,cursor-1), true);
-el('restart').onclick = () => seek(0,true);
-el('new-run').onclick = () => {frames = simulateQuarter(); seek(0,false);};
-el('step').onclick = () => {paused = true; takeTurn();};
-el('reset').onclick = () => {games[mode] = newQuarter(); render(); schedule();};
-render();
-schedule();
+for(const name of Object.keys(games)) el(name).onclick=()=>{mode=name;render();schedule();};
+el('settle').onclick=()=>{if(mode==='play') return takeTurn(); paused=!paused;render();schedule();};
+el('back').onclick=()=>seek(Math.max(0,cursor-1),true);
+el('restart').onclick=()=>seek(0,true);
+el('new-run').onclick=()=>{frames=simulate(newSeed());seek(0,false);};
+el('step').onclick=()=>seek(Math.min(cursor+1,frames.length-1),true);
+el('reset').onclick=()=>{games.play=newGame(newSeed());render();schedule();};
+render();schedule();
