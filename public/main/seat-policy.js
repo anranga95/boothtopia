@@ -57,17 +57,44 @@ const SeatPolicy = (() => {
     }
     return v;
   }
-  function odds(game, setup) {
+  // A public request is issued before the recipient samples their move.
+  // Speakers use visible deadlines, project state and their own track only.
+  function request(game, enabled, canSpeak = () => true) {
+    const seat = Harper.order[game.turn];
+    if (!enabled || seat === undefined || game.history.length === 10) return null;
+    const sender = [seat ^ 2, seat ^ 1, seat ^ 3].find(canSpeak);
+    if (sender === undefined) return null;
+    const s = game.state;
+    let name, text;
+    if (seat < 2 && s.week === 7 && s.pilots && !game.selected.includes('Help proposal')) {
+      name='Help proposal'; text='Can you help submit the proposal before Friday?';
+    } else if (seat < 2 && sender < 2) {
+      name='Mentor'; text='Could you coach me this week?';
+    } else if (seat < 2) {
+      name='Network'; text='Could you meet an employer for the project?';
+    } else if (sender < 2 && s.week <= [7,10][sender]) {
+      name='Teach'; text='Could you teach a prep session before my interview?';
+    } else if (game.profiles[sender]==='Chief' && !s.pilots && s.week<=6) {
+      name='Run pilot'; text='Could you run the first pilot before the proposal deadline?';
+    } else {
+      name='Guest lecture'; text='Could you introduce the project to an employer?';
+    }
+    return Harper.info(game,seat,name).allowed ? {sender,seat,name,text} : null;
+  }
+  function odds(game, setup, message=null) {
     const options = Harper.moveOdds(game);
-    if (!options.length || !setup) return options;
-    const seat = Harper.order[game.turn], {lens, method} = setup[seat];
+    if (!options.length || (!setup && !message)) return options;
+    const seat = Harper.order[game.turn], {lens, method} = setup?.[seat] || {lens:'Track', method:'Exact'};
     const help = peerEstimate(game, seat, method);
     const s = game.state, energy = s.energy[seat];
     const future = lens === 'Bellman' ? workValue(10 - s.week) : [];
     const weighted = options.map(({name, probability}) => {
       const dove = Harper.menus[seat].some(([n, type]) => n === name && type === 'Dove');
       // All configured policies allow modest reciprocity; Bayes emphasizes it.
-      let tilt = dove ? (help - .5) * (lens === 'Bayes' ? 4 : .8) : 0;
+      let tilt = setup && dove ? (help - .5) * (lens === 'Bayes' ? 4 : .8) : 0;
+      // A matching request multiplies the move weight by 2 to 4, with
+      // responsiveness increasing with the estimated frequency of peer help.
+      if (message?.seat === seat && message.name === name) tilt += Math.log(2 + 2*help);
       if (lens === 'Bellman' && name === 'Recover')
         tilt += .9*(future[3] - future[Math.max(0,energy-1)]) - (energy ? 2 : 1);
       if (lens === 'Kelly') {
@@ -86,9 +113,9 @@ const SeatPolicy = (() => {
     const total = weighted.reduce((s,m) => s + m.probability, 0);
     return weighted.map(m => ({name:m.name, probability:m.probability/total}));
   }
-  function move(game, setup) {
+  function move(game, setup, message=null) {
     let roll = Harper.decisionDraw(game);
-    const options = odds(game, setup);
+    const options = odds(game, setup, message);
     for (const option of options) {
       roll -= option.probability;
       if (roll < 0) return option.name;
@@ -104,5 +131,5 @@ const SeatPolicy = (() => {
       method:Object.hasOwn(methods,list('methods')[i]) ? list('methods')[i] : 'Exact'
     }));
   }
-  return {lenses, methods, read, odds, move};
+  return {lenses, methods, read, odds, move, request, peerEstimate};
 })();

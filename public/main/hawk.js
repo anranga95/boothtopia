@@ -7,6 +7,10 @@ const params = new URLSearchParams(location.search);
 const line = params.get('line');
 const scripted = ['recruit','proposal'].includes(line);
 const setup = scripted ? null : SeatPolicy.read(params);
+const chat = !scripted && params.get('chat')==='on';
+function requestFor(game, spectator) {
+  return SeatPolicy.request(game, chat, i=>spectator || setup?.[i].bot);
+}
 const cast = (params.get('cast') || '').split(',');
 const custom = cast.length===4 && cast.every((v,i)=>Harper.tracks[i<2?0:1].includes(v));
 const arriving = !scripted && (custom || params.get('start')==='random');
@@ -27,12 +31,13 @@ function simulate(seed, branch) {
   const frames = [structuredClone(game)];
   while (game.history.length < 10) {
     const seat = order[game.turn];
-    advance(game,seat === undefined ? undefined : script ? script[game.history.length].moves[seat] : setup ? SeatPolicy.move(game,setup) : randomMove(game));
+    advance(game,seat === undefined ? undefined : script ? script[game.history.length].moves[seat] : SeatPolicy.move(game,setup,requestFor(game,true)));
     frames.push(structuredClone(game));
   }
   return frames;
 }
-const openingSeed = scripted ? 64 : newSeed();
+const requestedSeed=params.get('seed');
+const openingSeed = scripted ? 64 : /^\d{1,10}$/.test(requestedSeed || '') && Number(requestedSeed)<=0xffffffff ? Number(requestedSeed) : newSeed();
 let frames = simulate(openingSeed,scripted ? line : null);
 let cursor = scripted ? 33 : 0;
 const games = {spectate:frames[cursor], play:createRun(openingSeed)};
@@ -53,6 +58,8 @@ function clearStamp() {
   el('week-stamp').textContent='';
 }
 function seek(frame, pause) {
+  if (frame===cursor+1 && games.spectate.turn<4) BoothSound.piece();
+  clearPair();
   cursor = frame; paused = pause; games.spectate = frames[cursor]; render(); schedule();
 }
 for (const [i, role] of roles.entries()) {
@@ -74,13 +81,19 @@ function render() {
   const complete = history.length === 10, active = complete ? undefined : order[turn];
   const latest = history.at(-1), week = Math.min(10,s.week);
   const modeled = mode==='spectate' && !game.scripted;
-  const odds = (modeled || setup) ? SeatPolicy.odds(game,setup) : [];
+  const message=requestFor(game,mode==='spectate');
+  const odds = (modeled || setup) ? SeatPolicy.odds(game,setup,message) : [];
   const botTurn = active !== undefined && setup?.[active].bot;
-  const humanHint = setup && mode==='play' && active!==undefined && !botTurn && setup[active].lens!=='Track';
+  const humanHint = setup && mode==='play' && active!==undefined && !botTurn && (setup[active].lens!=='Track' || message);
   const favorite = humanHint && odds.reduce((a,b)=>a.probability>b.probability?a:b).name;
-  el('chat-state').textContent=params.get('chat')==='on'
-    ? 'Communication enabled in setup. Messaging is coming later.'
-    : 'Communication is off. Seats choose independently.';
+  const spoken=message ? Harper.labels[message.sender]+' → '+Harper.labels[message.seat]+' · '+message.text : '';
+  el('chat-bubble').hidden=!spoken;
+  el('chat-bubble').textContent=spoken;
+  el('chat-state').textContent=spoken || (chat?'No request this turn.':'Chat is off.');
+  el('compare-box').hidden=mode!=='spectate' || scripted;
+  const trait=active!==undefined && setup?.[active];
+  el('thinking').textContent=trait ? Harper.labels[active]+' | '+game.profiles[active]+' | '+trait.lens+
+    ' lens | '+trait.method+' estimates peers choose Dove '+Math.round(100*SeatPolicy.peerEstimate(game,active,trait.method))+'% of the time.' : '';
   el('profile-note').textContent = setup ? roles.map((role,i)=>Harper.labels[i]+' — '+game.profiles[i]+' / '+setup[i].lens+' / '+(mode==='spectate'||setup[i].bot?'Bot ('+setup[i].method+')':'Human')).join(' | ') : modeled ? roles.map((role,i)=>Harper.labels[i]+' — '+game.profiles[i]).join(' | ') : game.scripted ? 'This highlight follows a fixed sequence of moves.' : 'Human players choose their own moves.';
   for (const [i,role] of roles.entries()) {
     document.querySelector('.seat.'+role).classList.toggle('active-seat',i===active);
@@ -156,20 +169,56 @@ function schedule() {
   if(mode==='play' && games.play.history.length<10) {
     if (games.play.turn===4) timer=setTimeout(()=>takeTurn(),1250);
     else if (setup?.[order[games.play.turn]].bot)
-      timer=setTimeout(()=>takeTurn(SeatPolicy.move(games.play,setup)),1250);
+      timer=setTimeout(()=>takeTurn(SeatPolicy.move(games.play,setup,requestFor(games.play,false))),1250);
   }
   if(mode==='spectate' && !paused && cursor<frames.length-1) timer=setTimeout(()=>takeTurn(),games.spectate.turn===4?2600:1850);
 }
 function takeTurn(move) {
   if(mode==='spectate') return seek(Math.min(cursor+1,frames.length-1),paused);
+  if(move) BoothSound.piece();
   advance(games.play,move);
   render(); schedule();
 }
-for(const name of Object.keys(games)) el(name).onclick=()=>{clearStamp();mode=name;render();schedule();};
+for(const name of Object.keys(games)) el(name).onclick=()=>{clearPair();clearStamp();mode=name;render();schedule();};
 el('settle').onclick=()=>{if(mode==='play') return takeTurn(); paused=!paused;render();schedule();};
 el('back').onclick=()=>seek(Math.max(0,cursor-1),true);
 el('restart').onclick=()=>seek(0,true);
 el('new-run').onclick=()=>{frames=simulate(newSeed());seek(0,false);};
 el('step').onclick=()=>seek(Math.min(cursor+1,frames.length-1),true);
 el('reset').onclick=()=>{clearStamp();games.play=createRun(newSeed());render();schedule();};
+// Both branches start at the actual opening of the viewed week. Subsequent
+// choices may diverge, but decision and settlement draws keep their channels.
+let pair=null;
+function clearPair() {
+  pair=null; el('pair-next').hidden=true;el('pair-result').replaceChildren();
+}
+function pairStep() {
+  const {silent,talking}=pair, seat=order[silent.turn];
+  const request=SeatPolicy.request(talking,true);
+  const off=SeatPolicy.move(silent,setup), on=SeatPolicy.move(talking,setup,request);
+  advance(silent,off); advance(talking,on);
+  pair.changed+=Number(off!==on);
+  const row=document.createElement('p');
+  row.textContent=Harper.labels[seat]+' | Off: '+off+' | On: '+on+(off!==on?' · Changed':' · Same');
+  el('pair-result').append(row);
+  BoothSound.piece();
+  if(silent.turn===4){
+    el('pair-next').hidden=true;
+    el('pair-result').append('Week '+silent.state.week+' · '+pair.changed+' of 4 moves changed.');
+  } else showRequest();
+}
+function showRequest(){
+  const message=SeatPolicy.request(pair.talking,true);
+  const p=document.createElement('p');
+  p.textContent=message?Harper.labels[message.sender]+' → '+Harper.labels[message.seat]+' · “'+message.text+'”':'No request before this move.';
+  el('pair-result').append(p);
+}
+el('compare').onclick=()=>{
+  paused=true;render();schedule();clearPair();
+  const opening=frames[Math.min(9,games.spectate.history.length)*5];
+  pair={silent:structuredClone(opening),talking:structuredClone(opening),changed:0};
+  el('pair-result').textContent='Week '+opening.state.week+' | Same opening, personalities and random draws.';
+  el('pair-next').hidden=false;showRequest();
+};
+el('pair-next').onclick=pairStep;
 render();schedule();

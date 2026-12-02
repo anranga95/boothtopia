@@ -1,0 +1,35 @@
+const BoothSound = (() => {
+  const button=document.getElementById('sound');
+  const music=document.getElementById('setup-music');
+  const tap=new Audio('audio/piece.wav');
+  let muted=false;
+  try { muted=localStorage.getItem('booth-muted')==='yes'; } catch {}
+  function musicStart() {
+    if (music && !muted && !document.hidden && music.paused) music.play().catch(()=>{});
+  }
+  function sync(){
+    button.textContent=muted?'Sound off':'Sound on';
+    button.setAttribute('aria-pressed',String(!muted));
+    if (muted) {music?.pause();tap.pause();}
+    else musicStart();
+  }
+  button.onclick=()=>{
+    muted=!muted;
+    try { localStorage.setItem('booth-muted',muted?'yes':'no'); } catch {}
+    sync();
+  };
+  if(music){
+    music.volume=.22;
+    document.addEventListener('click',e=>{if(!e.target.closest('#sound,#start')) musicStart();});
+    document.addEventListener('visibilitychange',()=>document.hidden?music.pause():musicStart());
+    window.addEventListener('pagehide',()=>music.pause());
+    window.addEventListener('pageshow',musicStart);
+    document.getElementById('start').addEventListener('click',()=>music.pause());
+  }
+  sync();
+  function piece(){
+    if(muted || document.hidden)return;
+    tap.currentTime=0; tap.play().catch(()=>{});
+  }
+  return {piece};
+})();

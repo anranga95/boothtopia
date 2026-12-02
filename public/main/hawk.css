@@ -68,3 +68,4 @@ header nav{display:flex;align-items:center;gap:12px}header nav a{color:var(--win
 #again{margin-left:auto}
 
 #week-stamp{position:absolute;z-index:2;top:24%;left:50%;translate:-50% -50%;rotate:-7deg;opacity:0;pointer-events:none;white-space:nowrap;border:4px double currentColor;border-radius:4px;padding:.18em .45em;color:var(--wine);background:#fff8eaf5;font:850 clamp(16px,2.4vw,34px)/1.15 system-ui;letter-spacing:.06em}
+#chat-bubble{position:absolute;top:12px;left:3%;right:3%;z-index:3;background:var(--panel,#fffaf3);color:var(--ink,#302932);border:1px solid #b39060;border-left:4px solid #a27736;padding:8px 12px;border-radius:6px;box-shadow:0 3px 12px #30253118;font-size:14px}#chat-title small{font:600 12px system-ui;color:var(--wine);vertical-align:middle}#compare-box button,#sound{font:inherit;color:inherit;background:transparent;border:1px solid #ad9b94;border-radius:6px;padding:6px 10px;cursor:pointer}#pair-result p{margin:.4em 0}#thinking{font-size:13px}

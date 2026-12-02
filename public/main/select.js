@@ -37,7 +37,7 @@ function render(){
   el('lens-note').textContent=SeatPolicy.lenses[lensPicks[seat]] + (controllers[seat]==='human' && lensPicks[seat]!=='Track'?' Your suggested move is marked on the board.':'');
   el('method-note').textContent=SeatPolicy.methods[methodPicks[seat]];
   el('comms').setAttribute('aria-pressed',String(communicate));
-  el('comms').textContent='Agent communication · '+(communicate?'On':'Off');
+  el('comms').textContent='Agent chat (beta) · '+(communicate?'On':'Off');
   el('start').href='./?'+new URLSearchParams({cast:picks.join(','),controllers:controllers.join(','),lenses:lensPicks.join(','),methods:methodPicks.map((m,i)=>controllers[i]==='bot'?m:'Exact').join(','),chat:communicate?'on':'off'})+'#board';
 }
 Harper.labels.forEach((label,i)=>{
@@ -63,5 +63,9 @@ function page(picker){
   render();window.scrollTo(0,0);
   (picker?el('tiles').children[seat]:el('choose')).focus({preventScroll:true});
 }
-el('choose').onclick=()=>page(true);
+document.getElementById('picker').addEventListener('click',e=>{
+  if (e.target.closest('button,a')) BoothSound.piece();
+},true);
+document.getElementById('picker').addEventListener('change',()=>BoothSound.piece());
+el('choose').onclick=()=>{BoothSound.piece();page(true);};
 el('rules-back').onclick=()=>page(false);
