@@ -3,14 +3,14 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>MAIN [WIP] | Dove or Hawk? Cooperate or Collapse? | BoothTopia</title>
-  <link rel="stylesheet" href="hawk.css?v=harper-seat-2"><script defer src="game.js?v=harper-seat-2"></script><script defer src="hawk.js?v=harper-seat-2"></script>
+  <link rel="stylesheet" href="hawk.css?v=stable-board"><script defer src="game.js?v=harper-seat-2"></script><script defer src="hawk.js?v=harper-seat-2"></script>
 </head>
 <body>
-  <header><div><a class="brand" href="../"><i>Bt</i> BoothTopia</a><span>MAIN [WIP]</span></div><a href="../#lab-list">All labs ↗</a></header>
+  <header><div><a class="brand" href="../"><i>Bt</i> BoothTopia</a><span>MAIN [WIP]</span></div><nav><a href="../#lab-list">All labs ↗</a> <a class="jump" href="#board">Play ↓</a></nav></header>
   <main>
     <section class="intro"><small>Emergence of Sustainable Cooperation at Booth</small><h1>Dove or Hawk? Cooperate or Collapse?</h1><p>Four hours per player, each week. Spend a $1,000 Harper project budget and follow the placements, research and partnerships it produces.</p></section>
         <div class="key"><span><b>Hawk</b> Pursue a personal objective</span><span><b>Dove</b> Support another player or project</span><span><b>Phoenix</b> Campus activity</span></div>
-<div class="workspace"><div id="coin" aria-hidden="true">TURN</div><section class="panel seat professor1"><div class="seat-head"><img class="avatar" src="faculty-1.jpg" alt=""><h2>Prof. Polson</h2><span>Wallet <b id="professor1-bank"></b></span></div><div id="professor1" class="moves" role="group" aria-label="Prof. Polson activities"></div></section>      <section class="panel campus" aria-label="Harper Center and player balances">
+<div class="workspace" id="board" tabindex="-1"><div id="coin" aria-hidden="true">TURN</div><section class="panel seat professor1"><div class="seat-head"><img class="avatar" src="faculty-1.jpg" alt=""><h2>Prof. Polson</h2><span>Wallet <b id="professor1-bank"></b></span></div><div id="professor1" class="moves" role="group" aria-label="Prof. Polson activities"></div></section>      <section class="panel campus" aria-label="Harper Center and player balances">
         <div class="toolbar"><div class="fund"><small>Harper project funds</small><strong id="pool"></strong><small id="restricted"></small></div><div class="fund reputation"><small>Booth reputation</small><strong><span id="rp">0</span> RP</strong></div><div class="controls"><div class="mode" role="group" aria-label="Game mode"><button id="spectate">Spectate</button><button id="play">Play</button></div><span id="phase"></span></div></div>
         <div class="scene">
           <img src="../assets/harper-illustrated-section.jpg" alt="A cutaway of Harper Center with faculty offices above a tiered classroom." width="1536" height="1024">
