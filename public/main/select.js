@@ -9,12 +9,37 @@ const notes={
 };
 const picks=['Core','Industry','Chief','Associate'];
 const controllers = Harper.roles.map(()=>'human');
-const lensPicks = Harper.roles.map(()=>'Track');
+const lensPicks = Harper.roles.map(()=>[]);
 const methodPicks = Harper.roles.map(()=>'Exact');
 let communicate = false;
 let seat=0;
-for (const [id, choices] of [['lens',SeatPolicy.lenses],['method',SeatPolicy.methods]]) {
-  for (const name of Object.keys(choices)) el(id).add(new Option(name,name));
+const chapters = {
+  Bayes:['Ch. 2 · Bayes’ rule','02-bayes.html'],
+  Bellman:['Ch. 9 · The Bellman equation','09-rl.html'],
+  Kelly:['Ch. 4 · Utility and risk','04-dec.html'],
+  'von Neumann':['Ch. 4 · Expected utility','04-dec.html']
+};
+const lensNames = Object.keys(SeatPolicy.lenses).filter(name=>name!=='Track');
+for (const name of lensNames) {
+  const label=document.createElement('label');
+  const input=document.createElement('input');
+  input.type='checkbox'; input.value=name;
+  const chip=document.createElement('span'); chip.textContent=name;
+  label.append(input,chip); el('lens').append(label);
+}
+for (const name of Object.keys(SeatPolicy.methods)) el('method').add(new Option(name,name));
+function lensDescription(name){
+  const line=document.createElement('p');
+  const title=document.createElement('b'); title.textContent=name+' · ';
+  line.append(title, SeatPolicy.lenses[name]);
+  if(chapters[name]){
+    const [label,path]=chapters[name];
+    const link=document.createElement('a');
+    link.href='https://vsokolov.org/bayes_ai_deep_learning/'+path;
+    link.target='_blank'; link.rel='noopener'; link.textContent=label;
+    line.append(' ',link);
+  }
+  return line;
 }
 function avatar(i){return i<2?'<i>S'+(i+1)+'</i>':'<img src="faculty-'+(i-1)+'.jpg" alt="">';}
 function render(){
@@ -30,30 +55,35 @@ function render(){
     return b;
   }));
   [...el('tiles').children].forEach((tile,i)=>tile.setAttribute('aria-pressed',String(i===seat)));
-  el('controller').value=controllers[seat];
-  el('lens').value=lensPicks[seat];
+  for(const input of el('controller').querySelectorAll('input')) input.checked=input.value===controllers[seat];
+  for(const input of el('lens').querySelectorAll('input')) input.checked=lensPicks[seat].includes(input.value);
   el('method').value=methodPicks[seat];
   el('bot-field').hidden=controllers[seat]!=='bot';
-  el('lens-note').textContent=SeatPolicy.lenses[lensPicks[seat]] + (controllers[seat]==='human' && lensPicks[seat]!=='Track'?' Your suggested move is marked on the board.':'');
+  el('lens-note').replaceChildren(...lensPicks[seat].map(lensDescription));
+  if(!lensPicks[seat].length) el('lens-note').textContent=SeatPolicy.lenses.Track;
+  else if(controllers[seat]==='human') el('lens-note').append('Your suggested move is marked on the board.');
   el('method-note').textContent=SeatPolicy.methods[methodPicks[seat]];
   el('comms').setAttribute('aria-pressed',String(communicate));
   el('comms').textContent='Agent chat (beta) · '+(communicate?'On':'Off');
   el('start').textContent=controllers.includes('bot')?'Start quarter · Spectate →':'Start quarter · Play →';
-  el('start').href='./?'+new URLSearchParams({cast:picks.join(','),controllers:controllers.join(','),lenses:lensPicks.join(','),methods:methodPicks.map((m,i)=>controllers[i]==='bot'?m:'Exact').join(','),chat:communicate?'on':'off'})+'#board';
+  el('start').href='./?'+new URLSearchParams({cast:picks.join(','),controllers:controllers.join(','),lenses:lensPicks.map(names=>names.join('|')).join(','),methods:methodPicks.map((m,i)=>controllers[i]==='bot'?m:'Exact').join(','),chat:communicate?'on':'off'})+'#board';
 }
 Harper.labels.forEach((label,i)=>{
   const tile=document.createElement('button');tile.innerHTML=avatar(i)+label;
   tile.onclick=()=>{seat=i;render();};el('tiles').append(tile);
 });
-for (const [id,settings] of [['controller',controllers],['lens',lensPicks],['method',methodPicks]]) {
-  el(id).onchange=()=>{settings[seat]=el(id).value;render();};
-}
+el('controller').onchange=e=>{controllers[seat]=e.target.value;render();};
+el('lens').onchange=()=>{
+  lensPicks[seat]=[...el('lens').querySelectorAll('input:checked')].map(input=>input.value);
+  render();
+};
+el('method').onchange=()=>{methodPicks[seat]=el('method').value;render();};
 el('comms').onclick=()=>{communicate=!communicate;render();};
 function pick(values){return values[Math.floor(Math.random()*values.length)];}
 el('random').onclick=()=>{
   Harper.roles.forEach((_,i)=>{
     picks[i]=pick(Harper.tracks[i<2?0:1]);
-    lensPicks[i]=pick(Object.keys(SeatPolicy.lenses));
+    lensPicks[i]=lensNames.filter(()=>Math.random()<.3);
     methodPicks[i]=pick(Object.keys(SeatPolicy.methods));
   });
   render();

@@ -9,8 +9,13 @@
 <li><b>Count what Booth achieved.</b> Each target placement, a returning employer, and an accepted presentation earn 1 RP apiece. Student 2 interviews in Week 10. Compare the final RP, offers and funds.</li>
 </ol><button id="choose" class="primary">Next · Select characters →</button></section>
 <section id="picker" hidden><div class="setup-nav"><button id="rules-back">← Rules</button><button id="random">Randomize traits ↻</button></div><h1>Choose your seats</h1><div id="tiles" aria-label="Choose seat"></div><h2 id="seat"></h2><div id="tracks" aria-label="Choose archetype"></div><p id="note"></p>
-<div class="fields"><label>Controlled by<select id="controller"><option value="human">Human</option><option value="bot">Bot</option></select></label>
-<label>Decision lens<select id="lens"></select></label></div><p id="lens-note"></p>
+<fieldset class="choice-field"><legend>Controlled by</legend><div id="controller" class="choices">
+<label><input type="radio" name="controller" value="human" checked><span><i aria-hidden="true">👤</i> Human</span></label>
+<label><input type="radio" name="controller" value="bot"><span><i aria-hidden="true">🤖</i> Bot</span></label></div></fieldset>
+<fieldset class="choice-field"><legend>Decision lenses</legend><p id="lens-help">Choose any combination. Each lens adjusts the odds of a move.</p>
+<div id="lens" class="choices" aria-describedby="lens-help"></div></fieldset>
+<div id="lens-note"></div>
+<p class="source">Course reading · <a href="https://vsokolov.org/bayes_ai_deep_learning/" target="_blank" rel="noopener">Bayes, AI and Deep Learning</a> (Polson &amp; Sokolov, 2026)</p>
 <div id="bot-field" hidden><label>Bot inference method<select id="method"></select></label><p id="method-note"></p></div>
 <div class="setup-footer"><button id="comms" type="button" aria-pressed="false">Agent communication · Off</button><p>Beta · Bots can ask a peer for help before a move. In Spectate, replay the week with and without requests.</p><a id="start" class="primary">Start quarter →</a></div></section>
 <aside aria-hidden="true" hidden><div id="portrait">Bt</div><span id="caption">BoothTopia</span></aside></main></body></html>

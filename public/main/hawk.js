@@ -77,6 +77,34 @@ for (const [i, role] of roles.entries()) {
   stats.id = role+'-stats'; stats.className = 'seat-stats';
   el(role).after(stats);
 }
+// Character copy describes the sampled move's opportunity cost in the public position.
+function tradeoff(game, seat, move) {
+  const track = game.profiles[seat], week = game.state.week;
+  const deadline = seat === 0 ? 7 : 10;
+  const prep = {Core:'practice cases and valuation models', Industry:'get to know my target industry', Dreamer:'sharpen my pitch'};
+  switch (move) {
+    case 'Recruit': return week === deadline ? 'My interview is this week, so I’ll spend my block chasing the offer.' :
+      'I’ll '+prep[track]+' for recruiting and leave networking for another week.';
+    case 'Study': return week > deadline ? 'My interview is over, but I can still put a block into studying.' :
+      'I’ll '+prep[track]+' on my own time and save the networking fee.';
+    case 'Network': return track === 'Dreamer' ? 'I’ll spend $10 to make a contact for my venture.' :
+      track === 'Industry' ? 'I’ll spend $10 to meet an employer in my field.' : 'An employer introduction is worth $10 of my recruiting budget.';
+    case 'Mentor': return seat < 2 ? 'I’ll give my classmate a prep session out of my own week.' :
+      'I’ll give one student focused coaching and leave the draft for later.';
+    case 'Help proposal': return game.selected.includes(move) ? 'I’ll join the proposal, even though a classmate already secured the boost.' :
+      week === deadline ? 'I’ll give up my interview-day recruiting boost to help fund the pilot.' :
+      'I’ll spend my prep block improving the team’s grant odds.';
+    case 'Party': return 'I’ll spend $25 and a block of my week on a night out.';
+    case 'Recover': return game.state.energy[seat] === 3 ? 'I’ll sit this block out, even with a full energy meter.' :
+      'I’ll give up a work block to get my energy back.';
+    case 'Write paper': return track === 'Chief' ? 'I’ll move our paper toward presentation and give up a teaching block.' :
+      'I need writing time for tenure, even if that costs me a session with students.';
+    case 'Run pilot': return 'I’ll spend $200 of project money to put ten people through our pilot.';
+    case 'Teach': return 'I can prep both students this week if I put my own research aside.';
+    case 'Guest lecture': return 'I’ll use my teaching block to bring an employer into the project.';
+    case 'Gamble': return 'I’ll risk $20 of my own money for an even shot at another $20.';
+  }
+}
 // Rebuild the public position immediately before this seat acted, so the
 // explanation stays attached to its move until all four choices settle.
 function seatThought(game, seat, isHuman) {
@@ -90,23 +118,13 @@ function seatThought(game, seat, isHuman) {
   const name=chosen || (isHuman ? odds.reduce((a,b)=>a.probability>b.probability?a:b).name : SeatPolicy.move(before,setup,message));
   const effect=info(before,seat,name).detail.split(' | ').at(-1);
   if (isHuman) return {label:chosen?'Your move':'Suggested move',name,reason:effect};
-  const prob=list=>list.find(o=>o.name===name).probability;
-  const pct=p=>Math.round(100*p)+'%';
-  const trait=setup?.[seat];
-  const stages=[
-    [prob(Harper.moveOdds(before,'uniform')),''],
-    [prob(Harper.moveOdds(before,'context')),'This week’s timing and energy'],
-    [prob(Harper.moveOdds(before)),game.profiles[seat]+' priorities'],
-    [prob(SeatPolicy.odds(before,setup)),(trait?.lens==='Track'?'Peer cooperation':(trait?.lens||'Track')+' lens and peer history')],
-    [prob(odds),'The chat request']
-  ];
-  let driver=1;
-  for(let j=2;j<stages.length;j++)
-    if(Math.abs(stages[j][0]-stages[j-1][0])>Math.abs(stages[driver][0]-stages[driver-1][0])) driver=j;
-  const [after,cause]=stages[driver], prior=stages[driver-1][0];
-  const reason=pct(prior)===pct(after) ? 'Sampled from the available moves.' :
-    cause+' shifted its chance from '+pct(prior)+' to '+pct(after)+'.';
-  return {label:'Bot draw · '+pct(prob(odds)),name,reason};
+  const probability=odds.find(option=>option.name===name).probability;
+  let reason=tradeoff(before,seat,name);
+  if (message?.name===name && SeatPolicy.move(before,setup)!==name) {
+    const alternative=SeatPolicy.move(before,setup);
+    reason=Harper.labels[message.sender]+' asked for help, so my '+alternative.toLowerCase()+' block goes to '+name.toLowerCase()+'.';
+  }
+  return {label:'Bot draw · '+Math.round(100*probability)+'%',name,reason};
 }
 for (const role of roles) {
   const bubble=document.createElement('aside');

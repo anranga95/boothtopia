@@ -4,7 +4,13 @@ const BoothSound = (() => {
   const tap=new Audio('audio/piece.wav');
   const till=new Audio('audio/register.wav');
   let muted=false;
-  try { muted=localStorage.getItem('booth-muted')==='yes'; } catch {}
+  // Carry an explicit setup mute through this launch. Fresh visits start with sound on.
+  if(!music) {
+    try {
+      muted=sessionStorage.getItem('booth-launch-muted')==='yes';
+      sessionStorage.removeItem('booth-launch-muted');
+    } catch {}
+  }
   function musicStart() {
     if (music && !muted && !document.hidden && music.paused) music.play().catch(()=>{});
   }
@@ -16,7 +22,6 @@ const BoothSound = (() => {
   }
   button.onclick=()=>{
     muted=!muted;
-    try { localStorage.setItem('booth-muted',muted?'yes':'no'); } catch {}
     sync();
   };
   if(music){
@@ -25,7 +30,10 @@ const BoothSound = (() => {
     document.addEventListener('visibilitychange',()=>document.hidden?music.pause():musicStart());
     window.addEventListener('pagehide',()=>music.pause());
     window.addEventListener('pageshow',musicStart);
-    document.getElementById('start').addEventListener('click',()=>music.pause());
+    document.getElementById('start').addEventListener('click',()=>{
+      music.pause();
+      try { sessionStorage.setItem('booth-launch-muted',muted?'yes':'no'); } catch {}
+    });
   }
   sync();
   function play(clip){

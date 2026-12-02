@@ -5,7 +5,8 @@ const SeatPolicy = (() => {
     Bayes: 'Update your belief about cooperation after seeing peers’ moves. Favor helping when peers have helped.',
     Bellman: 'Look ahead to the weeks left. Rest when rebuilding energy buys more productive time later.',
     Kelly: 'Protect your bankroll. A fair $20 gamble can hurt a small wallet more than a win helps it.',
-    'von Neumann': 'Compare probability-weighted outcomes. Give extra weight to interview salary and eligible grant opportunities.'
+    'von Neumann': 'Compare probability-weighted outcomes. Give extra weight to interview salary and eligible grant opportunities.',
+    Ramanujan: 'Experimental BoothTopia rule. If the other student or professor made the same move two weeks running, give that move 1.5 times its usual weight.'
   };
   const methods = {
     Exact: 'Compute the average peer help rate from a uniform prior and observed moves. No training required.',
@@ -87,27 +88,32 @@ const SeatPolicy = (() => {
     const seat = Harper.order[game.turn], {lens, method} = setup?.[seat] || {lens:'Track', method:'Exact'};
     const help = peerEstimate(game, seat, method);
     const s = game.state, energy = s.energy[seat];
-    const future = lens === 'Bellman' ? workValue(10 - s.week) : [];
+    const selected = setup?.[seat]?.lenses ?? [lens];
+    const peer = seat ^ 1;
+    const last = game.history.at(-1)?.moves[peer];
+    const repeated = selected.includes('Ramanujan') && last && last === game.history.at(-2)?.moves[peer] ? last : null;
+    const future = selected.includes('Bellman') ? workValue(10 - s.week) : [];
     const weighted = options.map(({name, probability}) => {
       const dove = Harper.menus[seat].some(([n, type]) => n === name && type === 'Dove');
       // All configured policies allow modest reciprocity; Bayes emphasizes it.
-      let tilt = setup && dove ? (help - .5) * (lens === 'Bayes' ? 4 : .8) : 0;
+      let tilt = setup && dove ? (help - .5) * (selected.includes('Bayes') ? 4 : .8) : 0;
       // A matching request multiplies the move weight by 2 to 4, with
       // responsiveness increasing with the estimated frequency of peer help.
       if (message?.seat === seat && message.name === name) tilt += Math.log(2 + 2*help);
-      if (lens === 'Bellman' && name === 'Recover')
+      if (selected.includes('Bellman') && name === 'Recover')
         tilt += .9*(future[3] - future[Math.max(0,energy-1)]) - (energy ? 2 : 1);
-      if (lens === 'Kelly') {
+      if (selected.includes('Kelly')) {
         const bank = s.wallets[seat] + 1; // $1 floor keeps log wealth finite.
         const cost = {Network:10, Party:25}[name] || 0;
         tilt += name === 'Gamble' ? 8 * Math.log1p(-((20/bank)**2)) : 4 * Math.log1p(-cost/bank);
       }
-      if (lens === 'von Neumann') {
+      if (selected.includes('von Neumann')) {
         const ev = Harper.decisionEV(game, seat, name);
         tilt += (ev.career + ev.project) / 500;
         // A first pilot makes the base grant lottery available.
         if (name === 'Run pilot' && !s.pilots && s.week <= 6) tilt += (2500*.1-200)/500;
       }
+      if (name === repeated) tilt += Math.log(1.5);
       return {name, probability:probability * Math.exp(tilt)};
     });
     const total = weighted.reduce((s,m) => s + m.probability, 0);
@@ -125,11 +131,15 @@ const SeatPolicy = (() => {
   function read(params) {
     if (!params.has('controllers')) return null;
     const list = key => (params.get(key) || '').split(',');
-    return Harper.roles.map((_,i) => ({
-      bot:list('controllers')[i] === 'bot',
-      lens:Object.hasOwn(lenses,list('lenses')[i]) ? list('lenses')[i] : 'Track',
-      method:Object.hasOwn(methods,list('methods')[i]) ? list('methods')[i] : 'Exact'
-    }));
+    return Harper.roles.map((_,i) => {
+      const requested = (list('lenses')[i] || '').split('|');
+      const selected = Object.keys(lenses).filter(name => name !== 'Track' && requested.includes(name));
+      return {
+        bot:list('controllers')[i] === 'bot',
+        lenses:selected, lens:selected.join(' + ') || 'Track',
+        method:Object.hasOwn(methods,list('methods')[i]) ? list('methods')[i] : 'Exact'
+      };
+    });
   }
   return {lenses, methods, read, odds, move, request, peerEstimate};
 })();
