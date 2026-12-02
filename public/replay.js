@@ -3,7 +3,7 @@ const el=id=>document.getElementById(id);
 const initials={student:"S",professor:"P",bursar:"B"};
 const floors={student:"C level · Classroom",professor:"Faculty offices",bursar:"Administrative offices"};
 const elText=(id,value)=>{el(id).textContent=value;};
-let cursor=0,timer=null,eye=false;
+let cursor=0,timer=null;
 let scenario=scenarios[0], baseline=quarter, run=quarter;
 const changes=new Map();
 const edits=()=>changes.get(scenario.id) || {};
@@ -79,10 +79,7 @@ function selectScenario(id){
  el("category").value=scenario.category;el("run").replaceChildren(...scenarios.filter(s=>s.category===scenario.category).map(s=>new Option(s.name,s.id)));
  el("run").value=id;seek(0);
 }
-function entrance(){
- el("floortags").innerHTML=roles.map((r,i)=>'<div class="floorpin pin'+i+'"><b>'+ (eye?["40 h/wk","12 UCBP/paper","8h payroll"][i]:fmt(r,quarter[9].totals[r]))+'</b><small>'+labels[r]+'</small></div>').join("");
- el("entrance").classList.toggle("eyes",eye);elText("lens",eye?"▤ Payoff tags":"◉ Model lens");
-}
+
 const stillAtlas=new Image();
 stillAtlas.src="assets/weekly-rooms.jpg";
 stillAtlas.onload=()=>{if(isLab())paintStills(current());};
@@ -186,10 +183,10 @@ function route(){
  for(const link of el("panel-nav").children)link.setAttribute("aria-current",link.hash===location.hash?"page":"false");
  if(chat){el("chat-week").value=cursor+1;renderChat();}
  else if(isLab()){paint();}
- else{cursor=0;entrance();}
+ else{cursor=0;}
  window.scrollTo(0,0);
 }
-el("lens").onclick=()=>{eye=!eye;entrance();};el("play").onclick=play;el("next").onclick=()=>seek(Math.min(9,cursor+1));el("back").onclick=()=>seek(Math.max(0,cursor-1));el("week").onchange=e=>seek(+e.target.value);
+el("play").onclick=play;el("next").onclick=()=>seek(Math.min(9,cursor+1));el("back").onclick=()=>seek(Math.max(0,cursor-1));el("week").onchange=e=>seek(+e.target.value);
 el("category").onchange=e=>selectScenario(scenarios.find(s=>s.category===e.target.value).id);
 el("run").onchange=e=>selectScenario(e.target.value);
 el("notes-open").onclick=()=>{stop();updatePlayer();el("notes").showModal();};el("close").onclick=()=>el("notes").close();
