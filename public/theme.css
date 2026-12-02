@@ -9,3 +9,16 @@ button.theme-toggle{margin:0;padding:6px 12px;border-radius:999px;border:1px sol
 [data-theme=dark] .seat .stat i{background:#51464c}
 [data-theme=dark] .roster-lobby:before{filter:brightness(.66)}
 @media(max-width:640px){header:has(.theme-toggle){height:auto;min-height:58px;flex-wrap:wrap;padding-block:6px;gap:6px}header:has(.theme-toggle)>span{display:none}}
+
+.theme-actions a.launch-play,#entrance a.launch-play {
+  display:inline-flex; align-items:center; justify-content:center; min-height:44px;
+  padding:8px 24px; box-sizing:border-box; border:1px solid #fa88bc; border-radius:7px;
+  background:linear-gradient(110deg,#702c85,#9e265f 65%,#a34432); color:white;
+  font:italic 800 19px/1.2 system-ui; letter-spacing:.04em; text-decoration:none;
+  box-shadow:0 2px 8px #ae39843d;
+}
+#entrance a.launch-play {min-height:50px; padding-inline:34px; font-size:22px}
+a.launch-play:hover {filter:brightness(1.12)}
+.inspiration {color:var(--muted); line-height:1.5}
+.inspiration a {color:var(--wine)}
+.rd-heading {margin:20px 0 10px; padding-top:14px; border-top:1px solid var(--line); font:600 24px var(--serif)}
