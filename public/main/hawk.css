@@ -61,7 +61,7 @@ main{width:min(1200px,92%);margin:20px auto 40px}.intro{margin-bottom:16px}h1,h2
 @media(max-width:950px){.seat-head,.active-seat .seat-head{min-height:68px;align-content:start;padding-bottom:0}#coin{margin-top:35px;width:28px;height:28px;font-size:7px}}
 
 header nav{display:flex;align-items:center;gap:12px}header nav a{color:var(--wine);font-size:13px}.jump{background:var(--wine);color:white;border-radius:5px;padding:6px 14px;text-decoration:none;font-weight:650}
-#board{scroll-margin-top:6px;grid-template-rows:repeat(2,minmax(0,1fr));height:clamp(660px,calc(100svh - 80px),980px)}
+#board{scroll-margin-top:6px;grid-template-rows:repeat(2,minmax(0,1fr));height:clamp(550px,calc(100svh - 84px),980px)}
 .seat{min-height:0}.seat .moves{min-height:0;overflow-y:auto}.seat .move{min-height:32px;padding-block:2px}.transport{min-height:54px;justify-content:flex-start}.transport #settle{min-width:95px}.transport #week{margin-left:auto}
 .campus{position:relative}.campus #week-impact{position:absolute;bottom:0;left:0;right:0;background:var(--panel);max-height:6em;overflow:auto}.fund #restricted{min-height:1em}
 @media(max-width:760px){#board{height:auto;grid-template-rows:470px 300px 470px}.campus .scene{aspect-ratio:auto}.transport{position:sticky;bottom:0;z-index:4}.transport .track{min-width:30px}}
