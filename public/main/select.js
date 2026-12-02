@@ -1,9 +1,9 @@
 'use strict';
 const el=id=>document.getElementById(id);
 const notes={
-  Core:'Consulting and banking. Recruit early and make time for case prep.',
-  Industry:'Build sector expertise through study and industry contacts.',
-  Dreamer:'Explore startups, VC and PE through introductions and joint proposals.',
+  Core:'Recruit for consulting or investment banking. Practice case interviews for consulting and build valuation models for banking.',
+  Industry:'Work inside a company in corporate finance, marketing, operations or accounting. Pick a sector such as energy and learn how its businesses make money.',
+  Dreamer:'Build or join a startup, or invest through venture capital or private equity. Meet founders, test a business idea or develop an investment thesis.',
   Chief:'A tenured chairholder with time for research, pilots and guest lectures.',
   Associate:'A professor pursuing tenure through writing, teaching and mentoring.'
 };
