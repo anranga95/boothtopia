@@ -125,18 +125,21 @@ const Harper = (() => {
     game.turn = 0; game.selected = [null,null,null,null];
   }
   // Prototype preference weights. Unlisted activities retain weight 1.
+  const tracks = [
+    ['Core','Industry','Dreamer'], ['Chief','Associate']
+  ];
   const profiles = {
-    'Career seeker': {Recruit:5, Network:3, Study:2},
-    'Peer organizer': {Mentor:5, 'Help proposal':5, Party:2, Network:2},
-    'Investigator': {'Write paper':5, 'Run pilot':4},
-    'Educator': {Teach:5, Mentor:4, 'Guest lecture':2}
+    Core: {Recruit:5, Study:3, Network:2},
+    Industry: {Study:4, Network:4, Recruit:2, Mentor:2},
+    Dreamer: {Network:5, 'Help proposal':5, Mentor:2, Recruit:2},
+    Chief: {'Write paper':5, 'Run pilot':4, 'Guest lecture':2},
+    Associate: {Teach:4, Mentor:4, 'Write paper':3}
   };
   function assignProfiles(seed) {
-    const students = ['Career seeker','Peer organizer'];
-    const professors = ['Investigator','Educator'];
-    if (draw(seed,0,31)<.5) students.reverse();
-    if (draw(seed,0,32)<.5) professors.reverse();
-    return students.concat(professors);
+    return roles.map((_,i)=>{
+      const pool = tracks[i<2?0:1];
+      return pool[Math.floor(draw(seed,0,31+i)*pool.length)];
+    });
   }
   function contextWeight(game,seat,name) {
     if (name==='Recover' && game.state.energy[seat]===0) return 4;
@@ -187,6 +190,6 @@ const Harper = (() => {
     const papers = Array(10).fill(15).concat(cites).sort((a,b)=>b-a);
     return {published,cites,h:papers.filter((count,i)=>count>=i+1).length};
   }
-  return {roles,labels,order,menus,newGame,info,advance,moveOdds,randomMove,fork,defaults,award,salaryGap,citationOutlook};
+  return {roles,labels,order,menus,tracks,assignProfiles,newGame,info,advance,moveOdds,randomMove,fork,defaults,award,salaryGap,citationOutlook};
 })();
 if (typeof module !== 'undefined') module.exports = Harper;

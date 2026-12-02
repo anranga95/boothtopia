@@ -6,13 +6,21 @@ const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0];
 const params = new URLSearchParams(location.search);
 const line = params.get('line');
 const scripted = ['recruit','proposal'].includes(line);
-let mode = 'spectate', paused = scripted, timer;
+const cast = (params.get('cast') || '').split(',');
+const custom = cast.length===4 && cast.every((v,i)=>Harper.tracks[i<2?0:1].includes(v));
+const arriving = !scripted && (custom || params.get('start')==='random');
+let mode = arriving ? 'play' : 'spectate', paused = scripted, timer;
+function createRun(seed, parameters) {
+  const game = newGame(seed,parameters);
+  if (custom && !scripted) game.profiles = cast.slice();
+  return game;
+}
 function lift(key, base, maximum) {
   const raw = params.get(key), value = Number(raw);
   return raw !== null && raw !== '' && Number.isInteger(value) && value >= 0 && value <= maximum ? value / 100 : base;
 }
 function simulate(seed, branch) {
-  const game = newGame(seed, branch ? {careerLift:lift('career',.02,10),grantLift:lift('grant',.20,50)} : Harper.defaults);
+  const game = createRun(seed, branch ? {careerLift:lift('career',.02,10),grantLift:lift('grant',.20,50)} : Harper.defaults);
   game.scripted = Boolean(branch);
   const script = branch ? Harper.fork(seed,branch==='proposal'?'Help proposal':'Recruit',game.parameters) : null;
   const frames = [structuredClone(game)];
@@ -23,9 +31,10 @@ function simulate(seed, branch) {
   }
   return frames;
 }
-let frames = simulate(scripted ? 64 : newSeed(),scripted ? line : null);
+const openingSeed = scripted ? 64 : newSeed();
+let frames = simulate(openingSeed,scripted ? line : null);
 let cursor = scripted ? 33 : 0;
-const games = {spectate:frames[cursor], play:newGame(newSeed())};
+const games = {spectate:frames[cursor], play:createRun(openingSeed)};
 function seek(frame, pause) {
   cursor = frame; paused = pause; games.spectate = frames[cursor]; render(); schedule();
 }
@@ -62,7 +71,7 @@ function render() {
       button.disabled = mode!=='play' || active!==i || !quote.allowed;
       button.querySelector('small').textContent = quote.allowed ? quote.detail : name==='Recruit' ? 'Interview complete' : 'Unavailable this turn';
     });
-    el(role+'-move').textContent = selected[i] ?? (complete ? latest.moves[i] : active===i ? (modeled ? game.profiles[i] : 'Choosing…') : 'Waiting');
+    el(role+'-move').textContent = selected[i] ?? (complete ? latest.moves[i] : active===i ? (game.scripted ? 'Choosing…' : game.profiles[i]) : game.scripted ? 'Waiting' : game.profiles[i]);
     el(role+'-bank').textContent = money(s.wallets[i]);
     const meters = i<2 ? [
       ['Prep',s.prep[i],1-Math.exp(-s.prep[i]/12),'Share of the maximum preparation bonus'],
@@ -84,6 +93,7 @@ function render() {
   el('phase').textContent = complete ? 'Quarter complete' : 'Week '+week+' | '+turn+'/4 moves';
   for (const name of Object.keys(games)) el(name).setAttribute('aria-pressed',String(name===mode));
   el('coin').hidden = complete; positionCoin();
+  el('week').hidden = complete; el('again').hidden = !complete;
   el('week').textContent = (complete?'10 weeks settled':'Week '+week+' of 10')+' | Seed '+game.seed;
   Array.from(track.children).forEach((mark,i) => mark.className=i<history.length?'settled':i===history.length?'current':'');
   el('pool').textContent = money(s.cash+s.restricted);
@@ -130,5 +140,5 @@ el('back').onclick=()=>seek(Math.max(0,cursor-1),true);
 el('restart').onclick=()=>seek(0,true);
 el('new-run').onclick=()=>{frames=simulate(newSeed());seek(0,false);};
 el('step').onclick=()=>seek(Math.min(cursor+1,frames.length-1),true);
-el('reset').onclick=()=>{games.play=newGame(newSeed());render();schedule();};
+el('reset').onclick=()=>{games.play=createRun(newSeed());render();schedule();};
 render();schedule();

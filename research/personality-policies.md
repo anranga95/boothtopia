@@ -1,17 +1,18 @@
 # Personality policies in the Harper game
 
-Each simulated quarter deals one of each student profile and one of each faculty profile. Within-role assignment is shuffled by seed, independently of outcome draws. Seat names identify classroom roles. Profiles are fictional and their weights are experiment parameters.
+The picker lets each seat choose a track. Random deals independently within role using the seed, so two students can share a track. Seat names identify classroom roles. Profiles are fictional and their weights are experiment parameters.
 
 | Profile | Favored moves and relative weights |
 |---|---|
-| Career seeker | Recruit 5, Network 3, Study 2 |
-| Peer organizer | Mentor 5, Help proposal 5, Network 2, Party 2 |
-| Investigator | Write paper 5, Run pilot 4 |
-| Educator | Teach 5, Mentor 4, Guest lecture 2 |
+| Core | Recruit 5, Study 3, Network 2 |
+| Industry | Study 4, Network 4, Recruit 2, Mentor 2 |
+| Dreamer | Network 5, Help proposal 5, Mentor 2, Recruit 2 |
+| Chief | Write paper 5, Run pilot 4, Guest lecture 2 |
+| Associate | Teach 4, Mentor 4, Write paper 3 |
 
 Other available moves have weight 1. Multiply recovery weight by 4 at zero energy, recruiting by 3 during that student's interview week, and proposal help by 0.25 if a student already committed help. Normalize over available moves and sample with the seat's weekly decision draw. The same common draws drive the uniform and context-only controls. The rules operate on observable state. They use no future outcomes.
 
-Run `node tools/profile-sweep.cjs` for 1,024 matched seeds per condition. Compare personality with context alone to isolate the effect of the four preference profiles together. Changing any one weight can shift a later player's opportunities. To estimate individual effects, vary one seat's assigned profile while holding the other three fixed.
+Run `node tools/profile-sweep.cjs` for 1,024 matched seeds per condition. Compare personality with context alone to isolate the effect of the five preference profiles together. Changing any one weight can shift a later player's opportunities. To estimate individual effects, vary one seat's assigned profile while holding the other three fixed.
 
 ## Workshop connections
 
