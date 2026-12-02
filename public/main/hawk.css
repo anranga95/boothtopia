@@ -50,3 +50,4 @@ main{width:min(1200px,92%);margin:20px auto 40px}.intro{margin-bottom:16px}h1,h2
 #week-impact[hidden]{display:none}
 #week-impact strong{font-size:16px}
 @media(max-width:950px){.seat .move{height:auto;min-height:44px}.seat .move b{line-height:1.1}}
+.transport{flex-wrap:wrap}.transport button{white-space:nowrap}#new-run{color:var(--wine);font-weight:700}

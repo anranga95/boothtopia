@@ -7,6 +7,23 @@ const games = {spectate: newQuarter(), play: newQuarter()};
 let mode = 'spectate';
 let paused = false;
 let timer;
+function simulateQuarter() {
+  const game = newQuarter(), frames = [structuredClone(game)];
+  while (game.history.length < totalWeeks) {
+    const seat = turnOrder[game.turn];
+    advance(game, seat === undefined ? undefined : randomMove(seat));
+    frames.push(structuredClone(game));
+  }
+  return frames;
+}
+let frames = simulateQuarter(), cursor = 0;
+function seek(frame, pause) {
+  cursor = frame;
+  paused = pause;
+  games.spectate = frames[cursor];
+  render();
+  schedule();
+}
 for (const [i, role] of roles.entries()) {
   menus[i].forEach(([name, type], index) => {
     const button = document.createElement('button');
@@ -50,7 +67,7 @@ function render() {
   const weekNumber = Math.min(history.length + 1, totalWeeks);
   el('phase').textContent = complete ? 'Quarter complete' : 'Week ' + weekNumber + ' | ' + turn + '/4 moves';
   for (const name of Object.keys(games)) el(name).setAttribute('aria-pressed', String(name === mode));
-  el('coin').hidden = active === undefined;
+  el('coin').hidden = complete;
   positionCoin();
   el('week').textContent = complete ? '10 weeks settled' : 'Week ' + weekNumber + ' of ' + totalWeeks;
   Array.from(track.children).forEach((mark, i) => {
@@ -67,6 +84,10 @@ function render() {
   el('settle').disabled = complete || (mode === 'play' && turn < 4);
   el('step').hidden = mode !== 'spectate';
   el('step').disabled = complete;
+  el('back').hidden = el('restart').hidden = mode !== 'spectate';
+  el('back').disabled = cursor === 0;
+  el('new-run').hidden = mode !== 'spectate' || !complete;
+  el('reset').hidden = mode === 'spectate';
   el('reset').disabled = !history.length && !turn;
   el('empty').hidden = Boolean(history.length);
   el('ledger').hidden = !history.length;
@@ -96,8 +117,7 @@ function schedule() {
 }
 function takeTurn(move) {
   const game = games[mode];
-  const seat = turnOrder[game.turn];
-  if (mode === 'spectate' && seat !== undefined) move = randomMove(seat);
+  if (mode === 'spectate') return seek(Math.min(cursor+1, frames.length-1), paused);
   advance(game, move);
   render();
   schedule();
@@ -111,6 +131,9 @@ el('settle').onclick = () => {
   render();
   schedule();
 };
+el('back').onclick = () => seek(Math.max(0,cursor-1), true);
+el('restart').onclick = () => seek(0,true);
+el('new-run').onclick = () => {frames = simulateQuarter(); seek(0,false);};
 el('step').onclick = () => {paused = true; takeTurn();};
 el('reset').onclick = () => {games[mode] = newQuarter(); render(); schedule();};
 render();
