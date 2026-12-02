@@ -20,14 +20,15 @@ const chapters = {
   'von Neumann':['Ch. 4 · Expected utility','04-dec.html']
 };
 const lensNames = Object.keys(SeatPolicy.lenses).filter(name=>name!=='Track');
-for (const name of lensNames) {
+function addChoice(group, name, type) {
   const label=document.createElement('label');
   const input=document.createElement('input');
-  input.type='checkbox'; input.value=name;
+  input.type=type; input.name=group; input.value=name;
   const chip=document.createElement('span'); chip.textContent=name;
-  label.append(input,chip); el('lens').append(label);
+  label.append(input,chip); el(group).append(label);
 }
-for (const name of Object.keys(SeatPolicy.methods)) el('method').add(new Option(name,name));
+for (const name of lensNames) addChoice('lens',name,'checkbox');
+for (const name of Object.keys(SeatPolicy.methods)) addChoice('method',name,'radio');
 function lensDescription(name){
   const line=document.createElement('p');
   const title=document.createElement('b'); title.textContent=name+' · ';
@@ -57,7 +58,7 @@ function render(){
   [...el('tiles').children].forEach((tile,i)=>tile.setAttribute('aria-pressed',String(i===seat)));
   for(const input of el('controller').querySelectorAll('input')) input.checked=input.value===controllers[seat];
   for(const input of el('lens').querySelectorAll('input')) input.checked=lensPicks[seat].includes(input.value);
-  el('method').value=methodPicks[seat];
+  for(const input of el('method').querySelectorAll('input')) input.checked=input.value===methodPicks[seat];
   el('bot-field').hidden=controllers[seat]!=='bot';
   el('lens-note').replaceChildren(...lensPicks[seat].map(lensDescription));
   if(!lensPicks[seat].length) el('lens-note').textContent=SeatPolicy.lenses.Track;
@@ -77,7 +78,7 @@ el('lens').onchange=()=>{
   lensPicks[seat]=[...el('lens').querySelectorAll('input:checked')].map(input=>input.value);
   render();
 };
-el('method').onchange=()=>{methodPicks[seat]=el('method').value;render();};
+el('method').onchange=e=>{methodPicks[seat]=e.target.value;render();};
 el('comms').onclick=()=>{communicate=!communicate;render();};
 function pick(values){return values[Math.floor(Math.random()*values.length)];}
 el('random').onclick=()=>{
