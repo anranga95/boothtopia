@@ -47,6 +47,9 @@ function render(){
   el('seat').textContent=Harper.labels[seat];
 
   el('note').textContent=notes[picks[seat]];
+  el('utility-title').textContent=picks[seat]+' · Base move utility';
+  const weights=Object.entries(Harper.profiles[picks[seat]]);
+  el('goal-weights').textContent=weights.map(([move,w])=>move+' '+w).concat('All other moves 1').join(' | ');
   el('caption').textContent=picks[seat];
   el('portrait').innerHTML=avatar(seat);
   el('tracks').replaceChildren(...Harper.tracks[seat<2?0:1].map(name=>{
@@ -59,15 +62,14 @@ function render(){
   for(const input of el('controller').querySelectorAll('input')) input.checked=input.value===controllers[seat];
   for(const input of el('lens').querySelectorAll('input')) input.checked=lensPicks[seat].includes(input.value);
   for(const input of el('method').querySelectorAll('input')) input.checked=input.value===methodPicks[seat];
-  el('bot-field').hidden=controllers[seat]!=='bot';
+  el('bot-settings').hidden=controllers[seat]!=='bot';
   el('lens-note').replaceChildren(...lensPicks[seat].map(lensDescription));
   if(!lensPicks[seat].length) el('lens-note').textContent=SeatPolicy.lenses.Track;
-  else if(controllers[seat]==='human') el('lens-note').append('Your suggested move is marked on the board.');
   el('method-note').textContent=SeatPolicy.methods[methodPicks[seat]];
   el('comms').setAttribute('aria-pressed',String(communicate));
   el('comms').textContent='Agent chat (beta) · '+(communicate?'On':'Off');
   el('start').textContent=controllers.includes('bot')?'Start quarter · Spectate →':'Start quarter · Play →';
-  el('start').href='./?'+new URLSearchParams({cast:picks.join(','),controllers:controllers.join(','),lenses:lensPicks.map(names=>names.join('|')).join(','),methods:methodPicks.map((m,i)=>controllers[i]==='bot'?m:'Exact').join(','),chat:communicate?'on':'off'})+'#board';
+  el('start').href='./?'+new URLSearchParams({cast:picks.join(','),controllers:controllers.join(','),lenses:lensPicks.map((names,i)=>controllers[i]==='bot'?names.join('|'):'').join(','),methods:methodPicks.map((m,i)=>controllers[i]==='bot'?m:'Exact').join(','),chat:communicate?'on':'off'})+'#board';
 }
 Harper.labels.forEach((label,i)=>{
   const tile=document.createElement('button');tile.innerHTML=avatar(i)+label;

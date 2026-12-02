@@ -14,3 +14,9 @@
 #lens input:checked+span::before{content:"✓ ";}
 #lens-note,.source{font-size:14px;color:#efdee8}
 #lens-note a,.source a{color:#ffd1e6;text-underline-offset:3px}
+
+.goal-utility{padding:10px 14px;border-left:2px solid #ec9ebd;background:#26152dbb}
+.goal-utility var{font:italic 18px Georgia,serif}
+#picker .goal-utility p{margin:4px 0}
+.choices input:disabled{cursor:not-allowed}
+.choices input:disabled+span{opacity:.6;border-style:dashed}

@@ -9,10 +9,10 @@ const SeatPolicy = (() => {
     Ramanujan: 'Experimental BoothTopia rule. If the other student or professor made the same move two weeks running, give that move 1.5 times its usual weight.'
   };
   const methods = {
-    Exact: 'Compute the average peer help rate from a uniform prior and observed moves. No training required.',
-    ReLU: 'A small neural network trained on simulated peer histories estimates the average help rate.',
-    MCMC: 'Sample plausible help rates with a Metropolis chain. This method samples at play time.',
-    GBC: 'Generative Bayesian Computation. A network trained on simulated histories uses a random quantile to draw a plausible help rate.'
+    Exact: 'Start at 50%. After four helpful moves in six observed peer turns, Exact uses (4 + 1) / (6 + 2) = 62.5%. The same counts always give the same estimate.',
+    ReLU: 'A neural network trained on simulated histories approximates the Exact estimate. The same counts give the same answer, but approximation error can tip a close choice.',
+    MCMC: 'Average a series of plausible help rates sampled during play. This targets the Exact average, with some sampling noise that can tip a close choice.',
+    GBC: 'Generative Bayesian Computation uses a trained network to draw one plausible help rate. With little history, different seeds can make a bot more optimistic or cautious about helping.'
   };
   function generator(game, seat) {
     let state = (game.seed ^ Math.imul(game.state.week * 4 + seat, 0x9e3779b1)) >>> 0;

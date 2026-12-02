@@ -199,6 +199,6 @@ const Harper = (() => {
     const papers = Array(10).fill(15).concat(cites).sort((a,b)=>b-a);
     return {published,cites,h:papers.filter((count,i)=>count>=i+1).length};
   }
-  return {roles,labels,order,menus,tracks,assignProfiles,newGame,info,advance,moveOdds,decisionDraw,decisionEV,randomMove,fork,defaults,award,salaryGap,citationOutlook};
+  return {roles,labels,order,menus,tracks,profiles,assignProfiles,newGame,info,advance,moveOdds,decisionDraw,decisionEV,randomMove,fork,defaults,award,salaryGap,citationOutlook};
 })();
 if (typeof module !== 'undefined') module.exports = Harper;
