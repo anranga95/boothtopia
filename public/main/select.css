@@ -25,3 +25,13 @@
 .odds-demo th,.odds-demo td{text-align:right;padding:3px 6px;border-bottom:1px solid #715065}
 .odds-demo tr>:first-child{text-align:left}
 .goal-utility summary{cursor:pointer;font-weight:650}
+
+#picker legend em{margin-left:.5em;font-size:.8em;color:#eac9d9;font-style:normal;font-weight:400}
+.bot-options{padding:12px 14px;margin:14px 0;background:#26152ddc;border:1px solid #ab819b;border-radius:7px}
+.bot-options>summary,.setup-help>summary{cursor:pointer}
+.bot-options>summary{font-weight:700}
+#bot-summary{margin-left:.6em;font-size:.85em;font-weight:500;color:#ffd1e6}
+.setup-help{font-size:14px;margin:10px 0}
+.setup-footer>b{display:inline-block;margin-bottom:7px}
+
+#lens .choices em,#lens label em{display:block;font-size:11px;font-style:normal;font-weight:450}

@@ -20,11 +20,16 @@ const chapters = {
   'von Neumann':['Ch. 4 · Expected utility','04-dec.html']
 };
 const lensNames = Object.keys(SeatPolicy.lenses).filter(name=>name!=='Track');
+const lensHints={Bayes:'Peer cooperation', Bellman:'Future energy', Kelly:'Wallet risk', 'von Neumann':'Expected payoff', Ramanujan:'Repeated moves'};
 function addChoice(group, name, type) {
   const label=document.createElement('label');
   const input=document.createElement('input');
   input.type=type; input.name=group; input.value=name;
+  label.title=(group==='method'?SeatPolicy.methods:SeatPolicy.lenses)[name];
   const chip=document.createElement('span'); chip.textContent=name;
+  if(group==='lens'){
+    const hint=document.createElement('em'); hint.textContent=lensHints[name]; chip.append(hint);
+  }
   label.append(input,chip); el(group).append(label);
 }
 for (const name of lensNames) addChoice('lens',name,'checkbox');
@@ -92,7 +97,14 @@ function render(){
   for(const input of el('controller').querySelectorAll('input')) input.checked=input.value===controllers[seat];
   for(const input of el('lens').querySelectorAll('input')) input.checked=lensPicks[seat].includes(input.value);
   for(const input of el('method').querySelectorAll('input')) input.checked=input.value===methodPicks[seat];
-  el('bot-settings').hidden=controllers[seat]!=='bot';
+  const bot=controllers[seat]==='bot';
+  el('bot-settings').hidden=!bot;
+  el('control-help').textContent=bot?'This seat can play with the defaults. Open Customize bot to change how it chooses.':'In Play mode, you choose each move for this seat.';
+  el('bot-summary').textContent=methodPicks[seat]+' · '+(lensPicks[seat].join(' + ') || 'No lenses');
+  const goals=Harper.tracks[student?0:1];
+  const sets=2**lensNames.length, methods=Object.keys(SeatPolicy.methods).length;
+  el('combinations').textContent='Pick one goal: '+goals.join(' / ')+'. A human has '+goals.length+' setups. For each goal a programmed bot has '+methods+' methods × '+sets+' lens sets = '+methods*sets+' setups ('+goals.length*methods*sets+' across all goals for this seat). Each of the '+lensNames.length+' lenses can be on or off.';
+
   el('lens-note').replaceChildren(...lensPicks[seat].map(lensDescription));
   if(!lensPicks[seat].length) el('lens-note').textContent=SeatPolicy.lenses.Track;
   if(controllers[seat]==='bot') showOdds();
