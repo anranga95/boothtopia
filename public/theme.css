@@ -1,0 +1,11 @@
+.theme-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+button.theme-toggle{margin:0;padding:6px 12px;border-radius:999px;border:1px solid currentColor;background:rgba(128,128,128,.12);backdrop-filter:blur(12px);color:inherit;font:600 13px/1.4 system-ui;white-space:nowrap}
+:root[data-theme=dark]{color-scheme:dark;--wine:#f4a2ba;--ink:#f2e9ed;--paper:#171518;--panel:#242025;--line:#51484e;--muted:#c7b9c1;--dove:#9bd7c4}
+[data-theme=dark] .brand i,[data-theme=dark] .jump,[data-theme=dark] .mode [aria-pressed=true],[data-theme=dark] nav a[aria-current=page]{background:#85334d;color:white}
+[data-theme=dark] .mode,[data-theme=dark] .move[aria-pressed=true]{background:#49313c}
+[data-theme=dark] .move.dove[aria-pressed=true]{background:#253e36}
+[data-theme=dark] .move.phoenix[aria-pressed=true],[data-theme=dark] .active-seat .move:enabled:hover{background:#403b35}
+[data-theme=dark] .scene .pin,[data-theme=dark] #week-stamp{color:#492337}
+[data-theme=dark] .seat .stat i{background:#51464c}
+[data-theme=dark] .roster-lobby:before{filter:brightness(.66)}
+@media(max-width:640px){header:has(.theme-toggle){height:auto;min-height:58px;flex-wrap:wrap;padding-block:6px;gap:6px}header:has(.theme-toggle)>span{display:none}}
