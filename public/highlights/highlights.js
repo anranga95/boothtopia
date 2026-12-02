@@ -18,7 +18,7 @@ el('belief-panels').innerHTML=position.false.arms.map((a,i)=>'<article><small>'+
 function horizon(){const n=Number(el('chance').value);el('percent').textContent=n+'% continuation';el('choice').textContent='Student 2 chooses '+position.horizon[n];}
 el('chance').oninput=horizon;
 el('threshold').textContent='On this one-percentage-point grid, the first switch from Take to Check occurs at '+position.horizon.findIndex(m=>m==='check')+'%.';
-function select(){const ids=['project','audit','belief','horizon'];const id=ids.includes(location.hash.slice(1))?location.hash.slice(1):'project';ids.forEach(k=>{el(k).hidden=k!==id;document.querySelector('nav a[href="#'+k+'"]').setAttribute('aria-current',k===id?'page':'false')});}
+function select(){const ids=['messages','project','audit','belief','horizon'];const id=ids.includes(location.hash.slice(1))?location.hash.slice(1):'messages';ids.forEach(k=>{el(k).hidden=k!==id;document.querySelector('nav a[href="#'+k+'"]').setAttribute('aria-current',k===id?'page':'false')});}
 window.addEventListener('hashchange',select);draw();horizon();select();
 
 const forkWeeks = [6,7,8,10];
@@ -52,3 +52,27 @@ el('fork-back').onclick=()=>{forkStep--;drawFork();};
 el('fork-next').onclick=()=>{forkStep++;drawFork();};
 el('career-lift').oninput=el('grant-lift').oninput=drawFork;
 drawFork();
+
+const messageArms = {silence:'Silence',request:'Request',promise:'Request + promise'};
+const positions = messagePilot.rows;
+for (const [arm,label] of Object.entries(messageArms)) {
+  const branches = positions.map(row=>row.branches[arm]);
+  const count = condition=>branches.filter(condition).length+' / '+branches.length;
+  el('message-counts').insertAdjacentHTML('beforeend','<tr><th>'+label+'</th><td>'+
+    count(b=>b.student==='Help proposal')+'</td><td>'+count(b=>b.faculty==='Mentor')+'</td><td>'+
+    count(b=>b.grant==='Awarded')+'</td></tr>');
+}
+const selection = el('message-position');
+positions.forEach(({seed,track},i)=>selection.add(new Option(track+' | Seed '+seed,i)));
+selection.value = positions.findIndex(row=>row.seed===64 && row.track==='Core');
+function showMessageLine() {
+  const {branches} = positions[selection.value];
+  const lines = Object.entries(messageArms).map(([arm,label])=>{
+    const b = branches[arm];
+    return '<tr><th>'+label+'</th><td>'+b.student+'</td><td>'+b.faculty+'</td><td>'+
+      (b.offer?'$175k target':'$150k fallback')+'</td><td>'+b.grant+'</td></tr>';
+  }).join('');
+  el('message-line').innerHTML='<p>Faculty promise: “'+messagePilot.messages.promise+'”</p><div style="overflow-x:auto"><table><tr><th>Message</th><th>Week 7 student</th><th>Week 8 professor</th><th>Placement</th><th>Sponsor</th></tr>'+lines+'</table></div>';
+}
+selection.onchange=showMessageLine;
+showMessageLine();
