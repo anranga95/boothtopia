@@ -38,6 +38,7 @@ function render(){
   el('method-note').textContent=SeatPolicy.methods[methodPicks[seat]];
   el('comms').setAttribute('aria-pressed',String(communicate));
   el('comms').textContent='Agent chat (beta) · '+(communicate?'On':'Off');
+  el('start').textContent=controllers.includes('bot')?'Start quarter · Spectate →':'Start quarter · Play →';
   el('start').href='./?'+new URLSearchParams({cast:picks.join(','),controllers:controllers.join(','),lenses:lensPicks.join(','),methods:methodPicks.map((m,i)=>controllers[i]==='bot'?m:'Exact').join(','),chat:communicate?'on':'off'})+'#board';
 }
 Harper.labels.forEach((label,i)=>{

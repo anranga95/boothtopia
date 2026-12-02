@@ -2,6 +2,7 @@ const BoothSound = (() => {
   const button=document.getElementById('sound');
   const music=document.getElementById('setup-music');
   const tap=new Audio('audio/piece.wav');
+  const till=new Audio('audio/register.wav');
   let muted=false;
   try { muted=localStorage.getItem('booth-muted')==='yes'; } catch {}
   function musicStart() {
@@ -10,7 +11,7 @@ const BoothSound = (() => {
   function sync(){
     button.textContent=muted?'Sound off':'Sound on';
     button.setAttribute('aria-pressed',String(!muted));
-    if (muted) {music?.pause();tap.pause();}
+    if (muted) {music?.pause();tap.pause();till.pause();}
     else musicStart();
   }
   button.onclick=()=>{
@@ -27,9 +28,9 @@ const BoothSound = (() => {
     document.getElementById('start').addEventListener('click',()=>music.pause());
   }
   sync();
-  function piece(){
+  function play(clip){
     if(muted || document.hidden)return;
-    tap.currentTime=0; tap.play().catch(()=>{});
+    clip.currentTime=0; clip.play().catch(()=>{});
   }
-  return {piece};
+  return {piece:()=>play(tap), register:()=>play(till)};
 })();

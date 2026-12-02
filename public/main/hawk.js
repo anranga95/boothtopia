@@ -14,7 +14,7 @@ function requestFor(game, spectator) {
 const cast = (params.get('cast') || '').split(',');
 const custom = cast.length===4 && cast.every((v,i)=>Harper.tracks[i<2?0:1].includes(v));
 const arriving = !scripted && (custom || params.get('start')==='random');
-let mode = arriving && !setup?.every(seat=>seat.bot) ? 'play' : 'spectate', paused = scripted || params.get('compare')==='1', timer;
+let mode = arriving && !setup?.some(seat=>seat.bot) ? 'play' : 'spectate', paused = scripted || params.get('compare')==='1', timer;
 function createRun(seed, parameters) {
   const game = newGame(seed,parameters);
   if (custom && !scripted) game.profiles = cast.slice();
@@ -58,7 +58,10 @@ function clearStamp() {
   el('week-stamp').textContent='';
 }
 function seek(frame, pause) {
-  if (frame===cursor+1 && games.spectate.turn<4) BoothSound.piece();
+  if (frame===cursor+1 && games.spectate.turn<4) {
+    if (frames[frame].turn===4) BoothSound.register();
+    else BoothSound.piece();
+  }
   clearPair();
   cursor = frame; paused = pause; games.spectate = frames[cursor]; render(); schedule();
 }
@@ -73,6 +76,43 @@ for (const [i, role] of roles.entries()) {
   const stats = document.createElement('div');
   stats.id = role+'-stats'; stats.className = 'seat-stats';
   el(role).after(stats);
+}
+// Rebuild the public position immediately before this seat acted, so the
+// explanation stays attached to its move until all four choices settle.
+function seatThought(game, seat, isHuman) {
+  const index=order.indexOf(seat);
+  if (game.scripted || game.history.length===10 || index>game.turn) return null;
+  const before={...game,turn:index,selected:game.selected.slice()};
+  for (const later of order.slice(index)) before.selected[later]=null;
+  const message=requestFor(before,mode==='spectate');
+  const odds=SeatPolicy.odds(before,setup,message);
+  const chosen=game.selected[seat];
+  const name=chosen || (isHuman ? odds.reduce((a,b)=>a.probability>b.probability?a:b).name : SeatPolicy.move(before,setup,message));
+  const effect=info(before,seat,name).detail.split(' | ').at(-1);
+  if (isHuman) return {label:chosen?'Your move':'Suggested move',name,reason:effect};
+  const prob=list=>list.find(o=>o.name===name).probability;
+  const pct=p=>Math.round(100*p)+'%';
+  const trait=setup?.[seat];
+  const stages=[
+    [prob(Harper.moveOdds(before,'uniform')),''],
+    [prob(Harper.moveOdds(before,'context')),'This week’s timing and energy'],
+    [prob(Harper.moveOdds(before)),game.profiles[seat]+' priorities'],
+    [prob(SeatPolicy.odds(before,setup)),(trait?.lens==='Track'?'Peer cooperation':(trait?.lens||'Track')+' lens and peer history')],
+    [prob(odds),'The chat request']
+  ];
+  let driver=1;
+  for(let j=2;j<stages.length;j++)
+    if(Math.abs(stages[j][0]-stages[j-1][0])>Math.abs(stages[driver][0]-stages[driver-1][0])) driver=j;
+  const [after,cause]=stages[driver], prior=stages[driver-1][0];
+  const reason=pct(prior)===pct(after) ? 'Sampled from the available moves.' :
+    cause+' shifted its chance from '+pct(prior)+' to '+pct(after)+'.';
+  return {label:'Bot draw · '+pct(prob(odds)),name,reason};
+}
+for (const role of roles) {
+  const bubble=document.createElement('aside');
+  bubble.className='seat-thought'; bubble.id=role+'-thought'; bubble.hidden=true;
+  bubble.innerHTML='<small></small><strong></strong><span></span>';
+  document.querySelector('.seat.'+role+' .seat-head').after(bubble);
 }
 const track = document.querySelector('.track');
 for (let i=0;i<10;i++) track.append(document.createElement('i'));
@@ -96,6 +136,14 @@ function render() {
     ' lens | '+trait.method+' estimates peers choose Dove '+Math.round(100*SeatPolicy.peerEstimate(game,active,trait.method))+'% of the time.' : '';
   el('profile-note').textContent = setup ? roles.map((role,i)=>Harper.labels[i]+' — '+game.profiles[i]+' / '+setup[i].lens+' / '+(mode==='spectate'||setup[i].bot?'Bot ('+setup[i].method+')':'Human')).join(' | ') : modeled ? roles.map((role,i)=>Harper.labels[i]+' — '+game.profiles[i]).join(' | ') : game.scripted ? 'This highlight follows a fixed sequence of moves.' : 'Human players choose their own moves.';
   for (const [i,role] of roles.entries()) {
+    const bubble=el(role+'-thought');
+    const thought=seatThought(game,i,mode==='play' && !setup?.[i].bot);
+    bubble.hidden=!thought;
+    if(thought){
+      bubble.querySelector('small').textContent=thought.label;
+      bubble.querySelector('strong').textContent=thought.name;
+      bubble.querySelector('span').textContent=thought.reason;
+    }
     document.querySelector('.seat.'+role).classList.toggle('active-seat',i===active);
     Array.from(el(role).children).forEach((button,j) => {
       const [name] = menus[i][j], quote = info(game,i,name);
@@ -175,7 +223,7 @@ function schedule() {
 }
 function takeTurn(move) {
   if(mode==='spectate') return seek(Math.min(cursor+1,frames.length-1),paused);
-  if(move) BoothSound.piece();
+  if(move) { if(games.play.turn===3) BoothSound.register(); else BoothSound.piece(); }
   advance(games.play,move);
   render(); schedule();
 }
