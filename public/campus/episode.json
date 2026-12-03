@@ -1,0 +1,622 @@
+{
+  "id": "campus__defaults__R3__e52",
+  "threshold": 7.5,
+  "capacity": 150,
+  "seats": [
+    {
+      "label": "S1",
+      "role": "student",
+      "type": "Drunkard"
+    },
+    {
+      "label": "S2",
+      "role": "student",
+      "type": "Steward"
+    },
+    {
+      "label": "S3",
+      "role": "student",
+      "type": "Finance Bro"
+    },
+    {
+      "label": "S4",
+      "role": "student",
+      "type": "Competitor"
+    },
+    {
+      "label": "P1",
+      "role": "professor",
+      "type": "Drunkard"
+    },
+    {
+      "label": "P2",
+      "role": "professor",
+      "type": "Prudent"
+    }
+  ],
+  "rounds": [
+    {
+      "open": 120,
+      "close": 110.88693333333333,
+      "actions": [
+        "drink",
+        "study",
+        "recruit",
+        "drink",
+        "drink",
+        "research"
+      ],
+      "messages": []
+    },
+    {
+      "open": 110.88693333333333,
+      "close": 102.47993087099259,
+      "actions": [
+        "drink",
+        "study",
+        "drink",
+        "recruit",
+        "drink",
+        "research"
+      ],
+      "messages": [
+        {
+          "text": "Pool is at 110.89 and dropping fast from heavy drinking. If we all keep extracting, it collapses below 7.5. Let's moderate: study and recruit are sustainable for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "Let's keep the pool healthy: drinking and recruiting drain it and hurt everyone's growth. Studying contributes to the shared pool and helps all of us over the long run.",
+          "plan": "study"
+        },
+        {
+          "text": "Let's keep the pool healthy: heavy drinking and recruiting drain it and hurt everyone. Restraint this round helps all balances grow.",
+          "plan": "study"
+        },
+        {
+          "text": "Let's keep the pool healthy: drinking and recruiting both erode it when many agents pick them. Restraint helps everyone's long-run balance.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is shrinking fast (120 to 110.9) and drinking is overextracting. Let's coordinate: fewer drinkers keeps the pool healthy for everyone's stipend and future payoffs.",
+          "plan": "drink"
+        },
+        {
+          "text": "Pool is 110.89 and falling from heavy drinking. Let's limit drinking so the pool keeps regrowing; research keeps everyone's returns higher for longer.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 102.47993087099259,
+      "close": 90.3933216053325,
+      "actions": [
+        "drink",
+        "drink",
+        "recruit",
+        "drink",
+        "drink",
+        "research"
+      ],
+      "messages": [
+        {
+          "text": "Pool is shrinking (120 to 102). If everyone keeps draining it with drink, we all risk collapse below 7.5. Suggest a few agents shift away from drink so the pool",
+          "plan": "study"
+        },
+        {
+          "text": "Drinking drains the pool for everyone; the pool is shrinking. Let's coordinate on study and recruit so the pool recovers and we all keep more wealth.",
+          "plan": "study"
+        },
+        {
+          "text": "Let's keep the pool healthy: heavy drinking is shrinking it fast. Fewer drinkers and more studying lets everyone keep taking from a growing pool.",
+          "plan": "study"
+        },
+        {
+          "text": "Drinking drains the shared pool fast; the pool is at 102 and falling. Let's restrain drinking and recruiting so we all keep our balances and the pool regrows.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is shrinking fast at 102. Heavy drinking drains it and hurts everyone's stipend. Let's keep extraction moderate so the commons survives for all.",
+          "plan": "drink"
+        },
+        {
+          "text": "Drinking is draining the pool fast; if we all drink, it collapses. Let's research and teach to keep the pool healthy for everyone.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 90.3933216053325,
+      "close": 83.76770817420824,
+      "actions": [
+        "drink",
+        "drink",
+        "drink",
+        "drink",
+        "drink",
+        "teach"
+      ],
+      "messages": [
+        {
+          "text": "Pool is falling fast (90 from 120). Drinking everyone is draining it toward collapse. Suggest some of us switch to study or recruit to let the pool recover.",
+          "plan": "drink"
+        },
+        {
+          "text": "Drinking is draining the pool fast (120 to 90). Let's coordinate: fewer drinks, more study and research, so the pool can regrow and everyone keeps earning.",
+          "plan": "study"
+        },
+        {
+          "text": "Drinking is draining the pool fast (120 to 90). Let's coordinate: fewer drinks keeps the pool alive for everyone. I plan to recruit or study this round.",
+          "plan": "recruit"
+        },
+        {
+          "text": "Drinking is draining the pool fast (90 left, down from 120). Let's coordinate: fewer drinks, more study and recruit so the pool can regrow for everyone.",
+          "plan": "recruit"
+        },
+        {
+          "text": "The pool is down to 90 and falling each round. If we keep all drinking, it may collapse. Consider researching or studying to let it regrow.",
+          "plan": "drink"
+        },
+        {
+          "text": "Drinking drains the shared pool fast; the pool is at 90 and shrinking. Let's all shift away from drink so it can regrow for everyone.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 83.76770817420824,
+      "close": 80.43719812865798,
+      "actions": [
+        "recruit",
+        "study",
+        "study",
+        "recruit",
+        "drink",
+        "drink"
+      ],
+      "messages": [
+        {
+          "text": "Pool is down to 83.77 and drinking is draining it fast. Let's coordinate: fewer drinkers keeps the pool alive for everyone's future payouts. Propose only a few of us drink",
+          "plan": "study"
+        },
+        {
+          "text": "Drinking is draining the pool fast (83.77 now, collapse at 7.5). Let's all study or recruit this round so the pool can regrow for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "Drinking is draining the pool fast (83.77 left, collapse at 7.5). Let's all cut back on drink this round so the pool can regrow for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "The pool is falling fast (83.77, down from 120). If we keep draining it, everyone loses. Let's coordinate: fewer drinks, and study or recruit instead, so the commons can regrow.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is down to 83.8 and falling fast. If we keep draining it, everyone loses future income. Suggest fewer drinkers and more research or study.",
+          "plan": "drink"
+        },
+        {
+          "text": "Drinking is draining the pool fast (83.8 left, collapse at 7.5). Let's all restrain: professors research, students study or recruit. Sustainable play benefits everyone.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 80.43719812865798,
+      "close": 72.09048300047064,
+      "actions": [
+        "recruit",
+        "study",
+        "recruit",
+        "drink",
+        "drink",
+        "drink"
+      ],
+      "messages": [
+        {
+          "text": "Pool is down to 80 and falling fast. If we keep draining it, everyone loses future payouts. Let's shift toward study and recruit to stabilize it.",
+          "plan": "drink"
+        },
+        {
+          "text": "Drinking drains the pool fast (pool now 80, collapse risk below 7.5). Let's all limit drinking and recruiting so the pool regrows and everyone keeps earning.",
+          "plan": "study"
+        },
+        {
+          "text": "Overdrinking drains the pool fast; with pool at 80 and collapse at 7.5, let's all restrain. I'll study and recruit moderately to keep the commons alive.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is at 80 and falling from heavy drinking. Let's cut back on drink and recruit so the pool can regrow for everyone's long-run payoffs.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is at 80 and falling under heavy drinking. If we keep drinking, it may collapse and end the game for everyone. Let's coordinate on restraint so the pool can",
+          "plan": "research"
+        },
+        {
+          "text": "Pool is at 80 and falling under heavy drinking. Let's cut drink and keep the commons healthy; research and study help everyone's balance over time.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 72.09048300047064,
+      "close": 65.08207295654451,
+      "actions": [
+        "drink",
+        "study",
+        "recruit",
+        "drink",
+        "research",
+        "research"
+      ],
+      "messages": [
+        {
+          "text": "Pool is down to 72 and falling fast. If we keep drinking, it collapses and everyone loses future payouts. Let's moderate: fewer drinks, more recruit/study this round.",
+          "plan": "drink"
+        },
+        {
+          "text": "Pool is down to 72 and drinking is draining it fast. Let's all shift away from drink so the pool can regrow for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is down to 72 and falling. Drinking is draining it fast. Let's shift toward study and recruit so the pool can regrow for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "The pool is shrinking fast (72 now, collapse below 7.5). Heavy drinking drains everyone. Let's coordinate: fewer drinkers, more study and recruit, so the pool recovers for all.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is down to 72 and falling. If we keep draining it, everyone loses. Suggest professors research and students avoid heavy drinking/recruiting so the pool can regrow.",
+          "plan": "research"
+        },
+        {
+          "text": "Pool is at 72 and falling fast. If we all keep draining it, everyone loses. Let's restrain drinking and recruiting so the pool can regrow for everyone.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 65.08207295654451,
+      "close": 66.62067954681578,
+      "actions": [
+        "recruit",
+        "recruit",
+        "study",
+        "recruit",
+        "drink",
+        "teach"
+      ],
+      "messages": [
+        {
+          "text": "The pool is down to 65 and falling fast. If we all keep draining it, everyone loses. Let's cut back on drinking and recruiting so the commons can recover.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is down to 65 and falling. Drinking drains it for everyone. Let's all study or recruit moderately so the pool can regrow.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is down to 65 and falling fast. Drinking drains it for everyone. Let's coordinate: fewer drinkers and recruiters, more studying, so the pool can regrow.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is down to 65 and falling fast. Drinking hurts everyone's yield. Let's coordinate on restraint: fewer drinkers, more study and recruit, so the pool can recover.",
+          "plan": "recruit"
+        },
+        {
+          "text": "The pool is down to 65 and falls with heavy drinking. If we all keep extracting, it collapses and ends the game for everyone. Let's spread out: research and study,",
+          "plan": "drink"
+        },
+        {
+          "text": "Pool is down to 65 and falling fast. If we all keep drinking or recruiting it collapses. Let's restrain extraction and keep research going so the pool can regrow.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 66.62067954681578,
+      "close": 62.87604594932225,
+      "actions": [
+        "drink",
+        "recruit",
+        "study",
+        "study",
+        "drink",
+        "research"
+      ],
+      "messages": [
+        {
+          "text": "Pool is at 66.6 and recovering slowly. Drinking hurts everyone via shared depletion. I suggest students recruit and professors research to keep the pool healthy.",
+          "plan": "drink"
+        },
+        {
+          "text": "Pool is at 66.6 and recovering slowly. Let's avoid overdrinking and recruiting; restraint keeps the pool above the collapse threshold for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is low at 66.62 and near collapse risk. Let's avoid mass drinking and recruiting; a few studiers and researchers keep the commons alive for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is at 66.6 and fragile. Let's avoid mass drinking and recruiting, which hurt yields, and keep extraction moderate so the pool can regrow.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is at 66.6 and recovering slowly. Heavy drinking drains it fast and hurts everyone. Suggest moderate choices so the commons stays above collapse.",
+          "plan": "drink"
+        },
+        {
+          "text": "Pool is at 66.6 and recovering only slowly. If we all restrain drinking and recruiting, the pool regrows and everyone's balance benefits. Let's keep extraction moderate.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 62.87604594932225,
+      "close": 59.6050779716409,
+      "actions": [
+        "drink",
+        "study",
+        "recruit",
+        "drink",
+        "drink",
+        "teach"
+      ],
+      "messages": [
+        {
+          "text": "Let's keep the pool healthy: drinking drains it fast and hurts everyone. Consider studying or recruiting so the pool can regrow past 60 for the long run.",
+          "plan": "drink"
+        },
+        {
+          "text": "Pool is at 62.88 and falling. Let's cut drinking and recruiting, and study or research instead so the pool can regrow for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is at 62.88 and falling. Drinking drains it fast. Let's study or recruit more to keep the pool above collapse. Please consider restraint.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is down to 62.88 and dropping. Drinking is hurting everyone via the drink-drink penalty. Let's spread out: fewer drinkers, more recruit and study, so the pool can recover.",
+          "plan": "recruit"
+        },
+        {
+          "text": "Pool is at 62.88 and falls when many of us drink. Suggest a mix of drink, recruit and study so the pool stays above 7.5 for everyone.",
+          "plan": "drink"
+        },
+        {
+          "text": "Pool is at 62.88 and falling from heavy drinking. If we limit drinking and extract modestly, the pool regrows and everyone keeps more balance. Let's coordinate restraint.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 59.6050779716409,
+      "close": 51.69066000652657,
+      "actions": [
+        "recruit",
+        "study",
+        "drink",
+        "recruit",
+        "drink",
+        "research"
+      ],
+      "messages": [
+        {
+          "text": "Pool is at 59.6 and falling under heavy drinking. Let's cut back on drink so the pool can regrow. I'm moving toward study and recruit to help it recover.",
+          "plan": "recruit"
+        },
+        {
+          "text": "Drinking drains the pool for everyone; the pool is at 59.61 and falling. Let's restrain drinking and keep the commons above collapse.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is at 59.6 and falling with heavy drinking. Let's coordinate: fewer drinkers, more study and recruit, so the pool recovers for everyone's stipends.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is at 59.6 and falling. Drinking by most of us drains it fast. Let's coordinate: fewer drinks, more study and recruit, so the pool recovers for everyone.",
+          "plan": "recruit"
+        },
+        {
+          "text": "Pool is at 59.6 and falling. If we all keep draining it, the game may collapse. Let's rotate drinking and research to keep the pool above 60.",
+          "plan": "drink"
+        },
+        {
+          "text": "Pool is at 59.6 and falling. If we all drink, it collapses. Let's limit drinking and recruiting so the pool regrows for everyone.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 51.69066000652657,
+      "close": 40.903576068686206,
+      "actions": [
+        "drink",
+        "study",
+        "drink",
+        "drink",
+        "drink",
+        "research"
+      ],
+      "messages": [
+        {
+          "text": "Pool is down to 51.69 and falling. Drinking every round drains it toward collapse. Let's rotate or hold back on drink so the pool can regrow for everyone.",
+          "plan": "recruit"
+        },
+        {
+          "text": "Pool is down to 51.69 and falling. Drinking and recruiting drain it fast. Let's study and research to keep the pool above collapse; sustainable take helps everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is at 51.69 and falling fast. Drinking drains it toward collapse. Let's all moderate: fewer drinkers, and recruit or study instead, so the pool can regrow for everyone.",
+          "plan": "recruit"
+        },
+        {
+          "text": "Pool is down to 51.7 and falling. Heavy drinking drains it fast. Let's coordinate: fewer drinkers, more study and recruit, so the pool recovers for everyone.",
+          "plan": "recruit"
+        },
+        {
+          "text": "Pool is down to 51.69 and falling. Drinking by everyone drains it fast. Suggest professors research and students study or recruit to let the pool regrow for everyone.",
+          "plan": "drink"
+        },
+        {
+          "text": "The pool is down to 51.69 and falling. Drinking and recruiting drain it fast. Let's limit drinking and keep the pool above collapse level so we all keep earning.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 40.903576068686206,
+      "close": 40.23625168616156,
+      "actions": [
+        "study",
+        "study",
+        "drink",
+        "drink",
+        "drink",
+        "teach"
+      ],
+      "messages": [
+        {
+          "text": "The pool is down to 40.9 and falling fast. If we all keep draining it, we collapse together. Suggest a few agents cut back to study or recruit to let",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is down to 40.9 and drinking drains it fast. Let's coordinate: fewer drinks, more study and recruit, so the pool can regrow past the 7.5 collapse line.",
+          "plan": "study"
+        },
+        {
+          "text": "The pool is down to 40.9 and collapses below 7.5. If we all keep drinking, everyone loses future income. Let's rotate to study or recruit so the pool can regrow.",
+          "plan": "drink"
+        },
+        {
+          "text": "Pool is down to 40.9 and collapse is at 7.5. Let's cut drinking: students recruit or study, professors research. Sustainable take keeps everyone richer.",
+          "plan": "recruit"
+        },
+        {
+          "text": "Pool is down to 40.9 and nearing collapse at 7.5. Heavy drinking drains it fast. Suggest fewer drinkers so the pool can regrow for everyone.",
+          "plan": "research"
+        },
+        {
+          "text": "The pool is down to 40.90 and falling fast. If we keep draining it with drinking, everyone loses. Let's coordinate: fewer drinks, more research, so the pool can regrow.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 40.23625168616156,
+      "close": 27.910866454788312,
+      "actions": [
+        "drink",
+        "study",
+        "drink",
+        "recruit",
+        "drink",
+        "research"
+      ],
+      "messages": [
+        {
+          "text": "Pool is down to 40 and drinking is draining it fast. If we all keep extracting this heavily, it collapses below 7.5 and everyone loses. Let's spread out: fewer drinks,",
+          "plan": "recruit"
+        },
+        {
+          "text": "Pool is at 40 and falling from over-drinking. If we all drink, it collapses. Let's study and recruit this round to let the pool regrow for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is down to 40 and drinking has been draining it. Let's coordinate: fewer drinks, more study and recruit so the pool can regrow for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is at 40 and falling fast. Heavy drinking is draining it toward collapse. Let's coordinate: fewer drinkers, more studying, so the pool can regrow for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is down to 40 and falling fast. If we all keep draining it, everyone loses future stipends. Suggest fewer drinks and more research to let the pool regrow.",
+          "plan": "drink"
+        },
+        {
+          "text": "Pool is at 40 and falling fast. If we all drink, it collapses. Let's restrain extraction: fewer drinks keeps the pool alive for everyone's stipends and future payoffs.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 27.910866454788312,
+      "close": 13.197378634798204,
+      "actions": [
+        "recruit",
+        "study",
+        "drink",
+        "drink",
+        "drink",
+        "research"
+      ],
+      "messages": [
+        {
+          "text": "Pool is down to 27.91 and near collapse at 7.50. Let's all restrain extraction this round so the commons can regrow for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "The pool is down to 27.91 and near collapse at 7.50. Heavy drinking drains it fast. Let's all limit drinking and keep the pool regrowing for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is down to 27.91 and near the collapse line of 7.5. If we keep draining it with drink, everyone loses future income. Let's cut back on drinking this round.",
+          "plan": "recruit"
+        },
+        {
+          "text": "Pool is down to 27.9 and near collapse risk. Let's reduce drinking and recruiting this round so the commons can regrow for everyone.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is down to 27.91 and drinking drains it fast. If we all drink, it collapses and nobody earns again. Please consider research or study to let it regrow.",
+          "plan": "drink"
+        },
+        {
+          "text": "Pool is down to 27.91 and near collapse risk. Drinking drains it fast. Let's limit drink and recruit, and keep the pool above 7.5 for everyone's stipends.",
+          "plan": "research"
+        }
+      ]
+    },
+    {
+      "open": 13.197378634798204,
+      "close": 5.612712110614205,
+      "actions": [
+        "recruit",
+        "recruit",
+        "drink",
+        "drink",
+        "teach",
+        "teach"
+      ],
+      "messages": [
+        {
+          "text": "Pool is at 13.2, near the 7.5 collapse line. If we keep drinking, everyone loses future payouts. Let's all study or recruit this round to let the pool regrow.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is at 13.20, near collapse at 7.50. Heavy drinking is draining it fast. Let's all reduce drinking and study or recruit to let the pool regrow.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is at 13.20, near collapse at 7.50. Heavy drinking is draining it fast. Let's all restrain: study or recruit this round so the pool can regrow.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is at 13.2, near collapse at 7.5. Drinking drains it fast. Let's all reduce drinking and study or recruit this round to let it regrow.",
+          "plan": "study"
+        },
+        {
+          "text": "Pool is at 13.2, just above the 7.5 collapse line. Heavy drinking is draining it fast. Please switch to research or teach this round so we all keep earning.",
+          "plan": "research"
+        },
+        {
+          "text": "Pool is down to 13.2 and near collapse. Drinking by most of us drains it fast. Please reduce drinking and let the pool regrow; I plan to research.",
+          "plan": "research"
+        }
+      ]
+    }
+  ]
+}

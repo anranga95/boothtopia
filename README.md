@@ -11,6 +11,8 @@ A student-built economic simulation of one quarter at Harper Center. A main prot
 | Charter | Choose how much budget to divert into a merit score and vote on funding rules under hidden productivity | Each constituency’s cumulative budget | True output, fund growth and the gap between score and productivity | Playable, seeded scripted agents and fixed-charter benchmarks |
 | Commons & Trust | Proposed experiment. How much support should each group request from a renewable shared stock after someone breaks a promise? | Support actually received over the remaining horizon | Cumulative delivery, time to collapse and recovery after a breach | Proposed fourth lens, open to alternate designs |
 
+The main [Campus Commons game](https://boothtopia-dev.anranga95.workers.dev/campus/play.html) uses the overnight campus rules. The default table has four students and two professors. Seats can be human or local preference bots. The separate [recorded experiment](https://boothtopia-dev.anranga95.workers.dev/campus/) replays the talking-model run R3/e52.
+
 ## Run locally
 
 From the repository root, run the following with Python 3 and Node 22 or newer.
@@ -31,6 +33,6 @@ Small PRs are welcome. Bring a counterexample, a new policy, a clearer payoff di
 
 Illustrative payoffs and scripted benchmarks describe behavior inside the models. The live site runs locally in the browser. The comparison data in Charter Lab come from a seeded simulator. Relevant background includes [GovSim](https://github.com/giorgiopiatti/GovSim) and the [Career Path Lab](https://vsokolov.org/labs/career-path-lab.html).
 
-**[MAIN [WIP]](https://boothtopia-dev.anranga95.workers.dev/main/)** is the four-player Hawk or Dove prototype. Students and professors each choose one activity per week. The rules and assumptions are in the lab.
+**[Four-seat Harper (R&D)](https://boothtopia-dev.anranga95.workers.dev/main/)** is the four-player Hawk or Dove prototype. Students and professors each choose one activity per week. The rules and assumptions are in the lab.
 
 **[Catan](https://boothtopia-dev.anranga95.workers.dev/catan/)** preserves the ten-week Use / Build / Recover game, its four matched conditions and individual decision checks. Rebuild the published 256-seed means with `node tools/main-sweep.cjs > public/catan/results.js`. The model, policy and UI are isolated in `public/catan/`.

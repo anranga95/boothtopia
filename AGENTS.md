@@ -28,7 +28,11 @@ npx --yes wrangler@4.132.0 deploy --assets ./public --name boothtopia-dev --comp
 
 Verify the public launcher, each lab route and a representative interaction after deployment. Include the commit and Worker version in the handoff. Keep raw model transcripts, course feedback, unpublished reports and credentials in their original private workspace.
 
-## MAIN classroom game handoff
+## Campus Commons classroom game
+
+The primary Play buttons open `public/campus/play.html`. Settlement and local preference bots live in `public/campus/rules.js`. The recorded overnight episode uses its own replay at `public/campus/index.html`. Historical Harper links still resolve under `public/main/`.
+
+## Four-seat Harper R&D handoff
 
 Claude and other contributors should preserve the Harper board, seat positions, portraits, coin, mode switch and shared-laptop flow. Limit UI edits to small bug fixes unless the team explicitly requests a design change. Focus experiments on the payoff math, policies and simulations in `public/main/game.js`. The renderer and playback controls live in `public/main/hawk.js`. Spectate samples available activities with seeded preference profiles and context weights. Run node tools/profile-sweep.cjs for the matched uniform, context-only and personality comparisons. Label future model-driven policies separately. Both modes settle the four choices together. Pilot selections reserve their cost as the turn passes. Check the counterclockwise handoff, fourth move, weekly settlement, mode switching and tenth-week finish when changing the engine.
 
